@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}My Disputes | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.my-disputes-container {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+.my-disputes-header {
+    margin-bottom: 24px;
+}
+.my-disputes-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.my-disputes-header p {
+    margin: 0;
+    color: #5b6575;
+}
+.dispute-list {
+    display: grid;
+    gap: 16px;
+}
+.dispute-card,
+.disputes-empty {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.dispute-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.dispute-card-header h2 {
+    margin: 0;
+    color: #1b355b;
+    font-size: 19px;
+}
+.dispute-reference {
+    margin: 5px 0 0;
+    color: #748196;
+    font-size: 13px;
+}
+.dispute-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #fff4d6;
+    color: #805a00;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.dispute-status.underreview {
+    background: #e8efff;
+    color: #2453a6;
+}
+.dispute-status.resolved,
+.dispute-status.closed {
+    background: #e4f5eb;
+    color: #17663a;
+}
+.dispute-status.rejected {
+    background: #fce9e9;
+    color: #a12b2b;
+}
+.dispute-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+}
+.dispute-meta-item {
+    padding: 11px 13px;
+    border-radius: 7px;
+    background: #f6f8fb;
+    color: #46566d;
+}
+.dispute-meta-item strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #34445d;
+    font-size: 13px;
+}
+.dispute-description {
+    margin: 14px 0 0;
+    color: #46566d;
+    line-height: 1.65;
+    white-space: pre-line;
+}
+.dispute-resolution {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-left: 3px solid #198754;
+    border-radius: 5px;
+    background: #f0f8f3;
+    color: #315b40;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+.dispute-resolution strong {
+    display: block;
+    margin-bottom: 5px;
+}
+.dispute-resolution-meta {
+    display: block;
+    margin-top: 8px;
+    color: #597765;
+    font-size: 12px;
+}
+.disputes-empty {
+    color: #596579;
+}
+.disputes-empty h2 {
+    margin: 0 0 8px;
+    color: #1b355b;
+}
+.disputes-empty p {
+    margin: 0;
+}
+@media (max-width: 600px) {
+    .dispute-card,
+    .disputes-empty {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="my-disputes-container">
+    <div class="my-disputes-header">
+        <span class="eyebrow">DISPUTE MANAGEMENT</span>
+        <h1>My Disputes</h1>
+        <p>View disputes raised by you or the other party on your assignments, and check their current status.</p>
+    </div>
+
+    {% if disputes %}
+        <div class="dispute-list">
+            {% for dispute in disputes %}
+                <article class="dispute-card">
+                    <div class="dispute-card-header">
+                        <div>
+                            <h2>{{ dispute.subject }}</h2>
+                            <p class="dispute-reference">
+                                Dispute #{{ dispute.dispute_id }} · Assignment #{{ dispute.assignment_id }}
+                            </p>
+                        </div>
+                        <span class="dispute-status {{ dispute.status|lower }}">
+                            {{ dispute.status }}
+                        </span>
+                    </div>
+
+                    <div class="dispute-meta">
+                        <div class="dispute-meta-item">
+                            <strong>Project</strong>
+                            {{ dispute.project_title }}
+                        </div>
+                        <div class="dispute-meta-item">
+                            <strong>Raised By</strong>
+                            {{ dispute.raised_by }}
+                            {% if dispute.raised_by_user_id == session.get('user_id') %}
+                                (You)
+                            {% endif %}
+                        </div>
+                        <div class="dispute-meta-item">
+                            <strong>Submitted</strong>
+                            {% if dispute.created_at %}
+                                {{ dispute.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <p class="dispute-description">{{ dispute.description }}</p>
+
+                    {% if dispute.resolution %}
+                        <div class="dispute-resolution">
+                            <strong>Resolution</strong>
+                            {{ dispute.resolution }}
+                            <span class="dispute-resolution-meta">
+                                {% if dispute.resolved_by %}
+                                    Resolved by {{ dispute.resolved_by }}
+                                {% endif %}
+                                {% if dispute.resolved_at %}
+                                    {% if dispute.resolved_by %} · {% endif %}
+                                    {{ dispute.resolved_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="disputes-empty">
+            <h2>No disputes found</h2>
+            <p>Disputes related to your assignments will appear here when you or the other party submits one.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

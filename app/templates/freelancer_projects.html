@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Projects | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.project-discovery-container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+.project-discovery-header { margin-bottom: 24px; }
+.project-discovery-header h1 { margin: 0 0 8px; color: #172b4d; }
+.project-discovery-header p { margin: 0; color: #5b6575; }
+.project-discovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.project-discovery-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 22px; box-shadow: 0 3px 12px rgba(20, 35, 60, .05); }
+.project-discovery-card h2 { margin: 0 0 10px; color: #1b355b; font-size: 19px; }
+.project-discovery-card p { color: #596579; line-height: 1.55; }
+.project-discovery-meta { display: grid; gap: 7px; margin: 16px 0; color: #34445d; font-size: 14px; }
+.project-discovery-link { display: inline-block; padding: 10px 16px; background: #2563eb; color: #fff !important; text-decoration: none; border-radius: 7px; font-weight: 600; }
+.project-discovery-link:hover { background: #1d4ed8; }
+.project-discovery-empty { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 28px; color: #596579; }
+</style>
+
+<div class="project-discovery-container">
+    <div class="project-discovery-header">
+        <h1>Browse Available Projects</h1>
+        <p>Explore published projects and review their requirements before submitting a proposal.</p>
+    </div>
+
+    {% if projects %}
+        <div class="project-discovery-grid">
+            {% for project in projects %}
+                <article class="project-discovery-card">
+                    <h2>{{ project.project_title }}</h2>
+                    <p>{{ project.project_description|truncate(190, True, '...') }}</p>
+
+                    <div class="project-discovery-meta">
+                        <div><strong>Client:</strong> {{ project.client_display }}</div>
+                        <div><strong>Budget:</strong> {{ project.budget_display }}</div>
+                        <div><strong>Deadline:</strong> {{ project.deadline or 'Not specified' }}</div>
+                    </div>
+
+                    <a class="project-discovery-link" href="{{ url_for('main.freelancer_project_details', project_id=project.project_id) }}">
+                        View Project Details
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="project-discovery-empty">
+            <h2>No open projects right now</h2>
+            <p>There are currently no published projects available. Please check again later.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

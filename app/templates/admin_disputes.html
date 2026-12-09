@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Dispute Management | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-disputes-container {
+    max-width: 1180px;
+    margin: 36px auto;
+    padding: 0 20px;
+}
+.admin-disputes-header {
+    margin-bottom: 24px;
+}
+.admin-disputes-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.admin-disputes-header p {
+    margin: 0;
+    color: #5b6575;
+}
+.admin-dispute-list {
+    display: grid;
+    gap: 18px;
+}
+.admin-dispute-card,
+.admin-disputes-empty {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-dispute-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.admin-dispute-card h2 {
+    margin: 0 0 6px;
+    color: #1b355b;
+    font-size: 19px;
+}
+.admin-dispute-reference {
+    color: #718096;
+    font-size: 13px;
+}
+.admin-dispute-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #fff4d6;
+    color: #805a00;
+}
+.admin-dispute-status.underreview {
+    background: #e5efff;
+    color: #2453a6;
+}
+.admin-dispute-status.resolved,
+.admin-dispute-status.closed {
+    background: #e4f5eb;
+    color: #17663a;
+}
+.admin-dispute-status.rejected {
+    background: #fce9e9;
+    color: #a12b2b;
+}
+.admin-dispute-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+.admin-dispute-meta-item {
+    padding: 12px 13px;
+    border-radius: 8px;
+    background: #f5f7fa;
+    color: #46566d;
+    overflow-wrap: anywhere;
+}
+.admin-dispute-meta-item strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #263b5b;
+    font-size: 13px;
+}
+.admin-dispute-description {
+    margin: 14px 0 0;
+    color: #46566d;
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.admin-dispute-resolution {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-left: 3px solid #2764df;
+    border-radius: 5px;
+    background: #f5f8ff;
+    color: #46566d;
+    white-space: pre-line;
+}
+.admin-dispute-resolution strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #263b5b;
+}
+.admin-disputes-empty {
+    color: #687386;
+    text-align: center;
+    padding: 34px 18px;
+}
+.admin-disputes-empty h2 {
+    margin: 0 0 8px;
+    color: #1b355b;
+}
+
+.admin-dispute-actions {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e3e8ef;
+}
+.admin-dispute-actions h3 {
+    margin: 0 0 8px;
+    color: #1b355b;
+    font-size: 16px;
+}
+.admin-dispute-actions p {
+    margin: 0 0 12px;
+    color: #66758a;
+    font-size: 14px;
+}
+.admin-dispute-actions .form-group {
+    margin: 12px 0;
+}
+.admin-dispute-actions select,
+.admin-dispute-actions textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    font: inherit;
+    background: #fff;
+}
+.admin-dispute-actions textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+.admin-dispute-button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 18px;
+    background: #2764df;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-dispute-button:hover {
+    background: #1e50b5;
+}
+.admin-dispute-closed-note {
+    margin-top: 18px;
+    color: #687386;
+    font-weight: 600;
+}
+@media (max-width: 600px) {
+    .admin-dispute-card,
+    .admin-disputes-empty {
+        padding: 16px;
+    }
+}
+</style>
+
+<section class="admin-disputes-container">
+    <div class="admin-disputes-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Dispute Management</h1>
+        <p>Review disputes raised by clients and freelancers and monitor their current status.</p>
+    </div>
+
+    {% if disputes %}
+        <div class="admin-dispute-list">
+            {% for dispute in disputes %}
+                <article class="admin-dispute-card">
+                    <div class="admin-dispute-card-header">
+                        <div>
+                            <h2>{{ dispute.subject }}</h2>
+                            <span class="admin-dispute-reference">
+                                Dispute #{{ dispute.dispute_id }} · Assignment #{{ dispute.assignment_id }}
+                            </span>
+                        </div>
+                        <span class="admin-dispute-status {{ dispute.status|lower }}">
+                            {{ dispute.status }}
+                        </span>
+                    </div>
+
+                    <div class="admin-dispute-meta">
+                        <div class="admin-dispute-meta-item">
+                            <strong>Project</strong>
+                            {{ dispute.project_title }}
+                        </div>
+                        <div class="admin-dispute-meta-item">
+                            <strong>Client</strong>
+                            {{ dispute.client_name }}
+                        </div>
+                        <div class="admin-dispute-meta-item">
+                            <strong>Freelancer</strong>
+                            {{ dispute.freelancer_name }}
+                        </div>
+                        <div class="admin-dispute-meta-item">
+                            <strong>Raised By</strong>
+                            {{ dispute.raised_by }}
+                        </div>
+                        <div class="admin-dispute-meta-item">
+                            <strong>Submitted</strong>
+                            {{ dispute.created_at.strftime('%d %b %Y, %I:%M %p') if dispute.created_at else 'Not available' }}
+                        </div>
+                    </div>
+
+                    <p class="admin-dispute-description">{{ dispute.description }}</p>
+
+                    {% if dispute.resolution %}
+                        <div class="admin-dispute-resolution">
+                            <strong>Resolution</strong>
+                            {{ dispute.resolution }}
+                            {% if dispute.resolved_by %}
+                                <p>Resolved by: {{ dispute.resolved_by }}</p>
+                            {% endif %}
+                            {% if dispute.resolved_at %}
+                                <small>Resolved on {{ dispute.resolved_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+
+                    <div class="admin-dispute-actions">
+                        {% if dispute.status == 'Open' %}
+                            <h3>Begin Dispute Review</h3>
+                            <p>Move this dispute to the review queue before making a decision.</p>
+                            <form method="POST"
+                                  action="{{ url_for('main.update_dispute', dispute_id=dispute.dispute_id) }}">
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <input type="hidden"
+                                       name="dispute_status"
+                                       value="UnderReview">
+                                <button type="submit" class="admin-dispute-button">
+                                    Mark as Under Review
+                                </button>
+                            </form>
+
+                        {% elif dispute.status == 'UnderReview' %}
+                            <h3>Review Decision</h3>
+                            <form method="POST"
+                                  action="{{ url_for('main.update_dispute', dispute_id=dispute.dispute_id) }}">
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <div class="form-group">
+                                    <label for="dispute_status_{{ dispute.dispute_id }}">Decision</label>
+                                    <select id="dispute_status_{{ dispute.dispute_id }}"
+                                            name="dispute_status"
+                                            required>
+                                        <option value="Resolved">Resolve Dispute</option>
+                                        <option value="Rejected">Reject Dispute</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="resolution_{{ dispute.dispute_id }}">Resolution / Explanation</label>
+                                    <textarea id="resolution_{{ dispute.dispute_id }}"
+                                              name="resolution"
+                                              maxlength="4000"
+                                              rows="4"
+                                              placeholder="Explain the decision and any agreed actions..."
+                                              required></textarea>
+                                </div>
+                                <button type="submit" class="admin-dispute-button">
+                                    Save Decision
+                                </button>
+                            </form>
+
+                        {% elif dispute.status in ['Resolved', 'Rejected'] %}
+                            <h3>Close Dispute</h3>
+                            <p>This dispute has a recorded decision. You may close it after the follow-up is complete.</p>
+                            <form method="POST"
+                                  action="{{ url_for('main.update_dispute', dispute_id=dispute.dispute_id) }}">
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <input type="hidden"
+                                       name="dispute_status"
+                                       value="Closed">
+                                <div class="form-group">
+                                    <label for="closure_resolution_{{ dispute.dispute_id }}">Final Resolution / Closure Note</label>
+                                    <textarea id="closure_resolution_{{ dispute.dispute_id }}"
+                                              name="resolution"
+                                              maxlength="4000"
+                                              rows="4"
+                                              required>{{ dispute.resolution or '' }}</textarea>
+                                </div>
+                                <button type="submit" class="admin-dispute-button">
+                                    Close Dispute
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <p class="admin-dispute-closed-note">This dispute is closed. No further actions are available.</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="admin-disputes-empty">
+            <h2>No Disputes Found</h2>
+            <p>There are currently no disputes requiring management.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

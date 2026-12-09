@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}My Reviews | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.freelancer-reviews-container {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+.freelancer-reviews-header {
+    margin-bottom: 24px;
+}
+.freelancer-reviews-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.freelancer-reviews-header p {
+    margin: 0;
+    color: #5b6575;
+}
+.freelancer-review-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.freelancer-review-stat,
+.freelancer-review-card,
+.freelancer-reviews-empty {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.freelancer-review-stat-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 14px;
+}
+.freelancer-review-stat-value {
+    color: #172b4d;
+    font-size: 27px;
+    font-weight: 700;
+}
+.freelancer-review-list {
+    display: grid;
+    gap: 16px;
+}
+.freelancer-review-card h2 {
+    margin: 0 0 8px;
+    color: #1b355b;
+    font-size: 19px;
+}
+.freelancer-review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 10px 0 14px;
+    color: #66758a;
+    font-size: 13px;
+}
+.freelancer-review-rating {
+    color: #b7791f;
+    font-weight: 700;
+}
+.freelancer-review-comment {
+    margin: 0;
+    padding: 13px 15px;
+    border-left: 3px solid #2b63d9;
+    border-radius: 4px;
+    background: #f7f9fc;
+    color: #46566d;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+.freelancer-review-no-comment {
+    margin: 0;
+    color: #7a8798;
+    font-size: 14px;
+    font-style: italic;
+}
+.freelancer-reviews-empty {
+    color: #596579;
+}
+.freelancer-reviews-empty h2 {
+    margin-top: 0;
+    color: #1b355b;
+}
+@media (max-width: 600px) {
+    .freelancer-review-card,
+    .freelancer-review-stat,
+    .freelancer-reviews-empty {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="freelancer-reviews-container">
+    <div class="freelancer-reviews-header">
+        <span class="eyebrow">FREELANCER FEEDBACK</span>
+        <h1>My Reviews</h1>
+        <p>View feedback clients have shared about your completed projects.</p>
+    </div>
+
+    <div class="freelancer-review-stats">
+        <div class="freelancer-review-stat">
+            <span class="freelancer-review-stat-label">Average Rating</span>
+            <div class="freelancer-review-stat-value">
+                {{ "%.1f"|format(average_rating) }} <span style="font-size: 17px; color: #b7791f;">/ 5</span>
+            </div>
+        </div>
+        <div class="freelancer-review-stat">
+            <span class="freelancer-review-stat-label">Total Reviews</span>
+            <div class="freelancer-review-stat-value">{{ total_reviews }}</div>
+        </div>
+    </div>
+
+    {% if reviews %}
+        <div class="freelancer-review-list">
+            {% for review in reviews %}
+                <article class="freelancer-review-card">
+                    <h2>{{ review.project_title }}</h2>
+
+                    <div class="freelancer-review-meta">
+                        <span><strong>Client:</strong> {{ review.client_name }}</span>
+                        <span><strong>Date:</strong>
+                            {% if review.created_at %}
+                                {{ review.created_at.strftime('%d %b %Y') }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </span>
+                        <span class="freelancer-review-rating">
+                            {{ review.rating }}/5
+                            {% for star in range(review.rating|int) %}★{% endfor %}
+                            {% for star in range(5 - (review.rating|int)) %}☆{% endfor %}
+                        </span>
+                    </div>
+
+                    {% if review.comment %}
+                        <p class="freelancer-review-comment">{{ review.comment }}</p>
+                    {% else %}
+                        <p class="freelancer-review-no-comment">The client did not leave a written comment.</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="freelancer-reviews-empty">
+            <h2>No reviews yet</h2>
+            <p>Client feedback will appear here after a client reviews one of your completed projects.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

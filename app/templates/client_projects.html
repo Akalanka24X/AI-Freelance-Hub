@@ -1,0 +1,808 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Projects | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">CLIENT PROJECT MANAGEMENT</span>
+            <h1>Manage Your Projects</h1>
+            <p class="dashboard-description">
+                Create AI projects, define requirements and find suitable freelancers.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+            <h2>Create a New Project</h2>
+
+            <form method="POST"
+                  action="{{ url_for('main.client_projects') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="project_title">Project Title</label>
+                    <input type="text"
+                           id="project_title"
+                           name="project_title"
+                           maxlength="150"
+                           placeholder="Enter your project title"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="project_description">Project Description</label>
+                    <textarea id="project_description"
+                              name="project_description"
+                              rows="5"
+                              placeholder="Describe your AI project in detail..."
+                              required></textarea>
+                </div>
+
+                <h3>Project Budget</h3>
+
+                <div class="form-group">
+                    <label for="budget_min">Minimum Budget (LKR)</label>
+                    <input type="number"
+                           id="budget_min"
+                           name="budget_min"
+                           min="0"
+                           step="0.01"
+                           placeholder="Enter minimum budget">
+                </div>
+
+                <div class="form-group">
+                    <label for="budget_max">Maximum Budget (LKR)</label>
+                    <input type="number"
+                           id="budget_max"
+                           name="budget_max"
+                           min="0"
+                           step="0.01"
+                           placeholder="Enter maximum budget">
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline">Project Deadline</label>
+                    <input type="date"
+                           id="deadline"
+                           name="deadline">
+                </div>
+
+                <h3>Project Publishing Status</h3>
+
+                <div class="form-group">
+                    <label for="publish">Choose Publishing Option</label>
+
+                    <select id="publish" name="publish" required>
+                        <option value="1" selected>
+                            Publish Project Now
+                        </option>
+
+                        <option value="0">
+                            Save as Draft
+                        </option>
+                    </select>
+
+                    <small>
+                        Published projects will be available for freelancers
+                        to view. Draft projects will remain unpublished.
+                    </small>
+                </div>
+
+                <h3>Project Requirements</h3>
+
+                <div class="form-group">
+                    <label for="deliverable_requirements">
+                        Deliverable Requirements
+                    </label>
+
+                    <textarea id="deliverable_requirements"
+                              name="deliverable_requirements"
+                              rows="4"
+                              placeholder="Enter deliverables, one requirement per line..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="functional_requirements">
+                        Functional Requirements
+                    </label>
+
+                    <textarea id="functional_requirements"
+                              name="functional_requirements"
+                              rows="4"
+                              placeholder="Enter functional requirements, one per line..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="technical_requirements">
+                        Technical Requirements
+                    </label>
+
+                    <textarea id="technical_requirements"
+                              name="technical_requirements"
+                              rows="4"
+                              placeholder="Enter technical requirements, one per line..."></textarea>
+                </div>
+
+                <h3>Required AI Skills</h3>
+
+                <p class="dashboard-description">
+                    Select the AI skills freelancers must have for this project.
+                </p>
+
+                <div class="project-skills-list">
+
+                    {% for skill in available_skills %}
+
+                    <div class="project-skill-item">
+
+                        <label>
+                            <input type="checkbox"
+                                   name="required_skill_ids"
+                                   value="{{ skill.skill_id }}">
+
+                            <strong>{{ skill.skill_name }}</strong>
+                            <span> — {{ skill.skill_category }}</span>
+                        </label>
+
+                        <div class="form-group">
+                            <label for="proficiency_{{ skill.skill_id }}">
+                                Minimum Proficiency
+                            </label>
+
+                            <select id="proficiency_{{ skill.skill_id }}"
+                                    name="proficiency_{{ skill.skill_id }}">
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+
+                        <label>
+                            <input type="checkbox"
+                                   name="mandatory_skill_ids"
+                                   value="{{ skill.skill_id }}">
+                            Mandatory skill
+                        </label>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <h3>Associated AI Services</h3>
+
+                <p class="dashboard-description">
+                    Select the AI services required for this project
+                    and identify the primary service.
+                </p>
+
+                <div class="project-services-list">
+
+                    {% for service in available_services %}
+
+                    <div class="project-service-item">
+
+                        <label>
+                            <input type="checkbox"
+                                   name="project_service_ids"
+                                   value="{{ service.service_id }}">
+
+                            <strong>{{ service.service_name }}</strong>
+                            <span> — {{ service.service_category }}</span>
+                        </label>
+
+                        <label>
+                            <input type="radio"
+                                   name="primary_service_id"
+                                   value="{{ service.service_id }}">
+                            Primary Service
+                        </label>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Create Project
+                </button>
+
+            </form>
+        </div>
+
+        
+<div class="dashboard-header">
+    <h2>My Posted Projects</h2>
+    <p class="dashboard-description">
+        View your projects, manage received proposals and monitor assigned work.
+    </p>
+</div>
+
+<style>
+    .project-proposals-section,
+    .project-assignment-section {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e3e8ef;
+    }
+
+    .received-proposal {
+        padding: 18px;
+        margin-top: 14px;
+        background: #f8fafc;
+        border: 1px solid #e3e8ef;
+        border-radius: 9px;
+    }
+
+    .received-proposal h4 {
+        margin: 0 0 10px;
+        color: #1b355b;
+    }
+
+    .proposal-cover-letter {
+        white-space: pre-line;
+        line-height: 1.6;
+    }
+
+    .proposal-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .proposal-status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .proposal-status-accepted {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .proposal-status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .proposal-decision-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .proposal-decision-form button {
+        width: auto;
+        margin: 0;
+    }
+
+    .proposal-reject-button {
+        background: #dc3545 !important;
+    }
+
+    .proposal-reject-button:hover {
+        background: #bd2130 !important;
+    }
+
+    .proposal-no-data {
+        color: #687386;
+        margin-top: 12px;
+    }
+
+    .client-assignment-card {
+        margin-top: 14px;
+        padding: 18px;
+        background: #f8fafc;
+        border: 1px solid #e3e8ef;
+        border-radius: 9px;
+    }
+
+    .client-assignment-card h4 {
+        margin: 0 0 14px;
+        color: #1b355b;
+    }
+
+    .client-assignment-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .client-assignment-detail {
+        padding: 11px 13px;
+        background: #eef2f7;
+        border-radius: 7px;
+        color: #34445d;
+    }
+
+    .client-assignment-detail strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .client-assignment-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #e4f5eb;
+        color: #17663a;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .client-progress-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 600;
+        margin-top: 16px;
+    }
+
+    .client-progress-bar {
+        display: block;
+        width: 100%;
+        height: 13px;
+        margin: 10px 0 18px;
+        appearance: none;
+        -webkit-appearance: none;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .client-progress-bar::-webkit-progress-bar {
+        background: #e8edf4;
+        border-radius: 20px;
+    }
+
+    .client-progress-bar::-webkit-progress-value {
+        background: #2764df;
+        border-radius: 20px;
+    }
+
+    .client-progress-bar::-moz-progress-bar {
+        background: #2764df;
+        border-radius: 20px;
+    }
+
+    .client-update-history {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e3e8ef;
+    }
+
+    .client-update-item {
+        padding: 14px;
+        margin-top: 11px;
+        background: #fff;
+        border: 1px solid #e3e8ef;
+        border-radius: 8px;
+    }
+
+    .client-update-item h5 {
+        margin: 0 0 8px;
+        color: #1b355b;
+        font-size: 15px;
+    }
+
+    .client-update-description {
+        white-space: pre-line;
+        line-height: 1.55;
+    }
+
+    .client-update-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        color: #687386;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+
+
+    .client-review-section {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid #e3e8ef;
+        border-radius: 9px;
+        background: #fbfcfe;
+    }
+
+    .client-review-section h4 {
+        margin: 0 0 10px;
+        color: #1b355b;
+    }
+
+    .client-review-existing {
+        margin-top: 12px;
+        padding: 14px;
+        background: #eef7f1;
+        border: 1px solid #d5eadc;
+        border-radius: 8px;
+    }
+
+    .client-review-existing strong {
+        color: #245b38;
+    }
+
+    .client-review-form {
+        margin-top: 14px;
+    }
+
+    .client-review-form textarea {
+        min-height: 100px;
+    }
+
+</style>
+
+<div class="dashboard-card profile-card">
+
+    {% if my_projects %}
+
+        <div class="projects-list">
+
+            {% for project in my_projects %}
+
+                <div class="project-item">
+
+                    <h3>{{ project.project_title }}</h3>
+
+                    <p>{{ project.project_description }}</p>
+
+                    <p>
+                        <strong>Budget:</strong>
+                        {{ project.budget_display }}
+                    </p>
+
+                    <p>
+                        <strong>Deadline:</strong>
+                        {{ project.deadline or 'Not specified' }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ project.project_status }}
+                    </p>
+
+                    <div class="project-proposals-section">
+
+                        <h3>
+                            Received Proposals
+                            ({{ project.proposals|length }})
+                        </h3>
+
+                        {% if project.proposals %}
+
+                            {% for proposal in project.proposals %}
+
+                                <div class="received-proposal">
+
+                                    <h4>{{ proposal.freelancer_name }}</h4>
+
+                                    <p>
+                                        <strong>Professional Title:</strong>
+                                        {{ proposal.professional_title or 'Not specified' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Experience:</strong>
+                                        {{ proposal.years_experience if proposal.years_experience is not none else 'Not specified' }}
+                                        {% if proposal.years_experience is not none %}
+                                            years
+                                        {% endif %}
+                                    </p>
+
+                                    <p>
+                                        <strong>Location:</strong>
+                                        {{ proposal.location or 'Not specified' }}
+                                    </p>
+
+                                    {% if proposal.portfolio_url %}
+                                        <p>
+                                            <strong>Portfolio:</strong>
+                                            <a href="{{ proposal.portfolio_url }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                View Portfolio
+                                            </a>
+                                        </p>
+                                    {% endif %}
+
+                                    <p>
+                                        <strong>Proposed Amount:</strong>
+                                        LKR {{ "{:,.2f}".format(proposal.proposed_amount) }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Estimated Duration:</strong>
+                                        {{ proposal.estimated_duration_days }} days
+                                    </p>
+
+                                    <p>
+                                        <strong>Submitted:</strong>
+                                        {{ proposal.submitted_at.strftime('%Y-%m-%d %H:%M') if proposal.submitted_at else 'Not available' }}
+                                    </p>
+
+                                    <p><strong>Cover Letter:</strong></p>
+
+                                    <div class="proposal-cover-letter">
+                                        {{ proposal.cover_letter }}
+                                    </div>
+
+                                    <p>
+                                        <strong>Status:</strong>
+                                        <span class="proposal-status proposal-status-{{ proposal.proposal_status|lower }}">
+                                            {{ proposal.proposal_status }}
+                                        </span>
+                                    </p>
+
+                                    {% if proposal.proposal_status == 'Pending' and project.project_status == 'Open' %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.decide_client_proposal', proposal_id=proposal.proposal_id) }}"
+                                              class="proposal-decision-form">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    name="decision"
+                                                    value="accept"
+                                                    class="auth-button">
+                                                Accept Proposal
+                                            </button>
+
+                                            <button type="submit"
+                                                    name="decision"
+                                                    value="reject"
+                                                    class="auth-button proposal-reject-button">
+                                                Reject Proposal
+                                            </button>
+
+                                        </form>
+
+                                    {% elif proposal.proposal_status == 'Pending' %}
+
+                                        <p class="proposal-no-data">
+                                            Decisions are unavailable because this project is no longer open.
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="proposal-no-data">
+                                No proposals have been received for this project yet.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% if project.assignment %}
+
+                        <div class="project-assignment-section">
+
+                            <h3>Project Tracking</h3>
+
+                            <div class="client-assignment-card">
+
+                                <h4>Assigned Freelancer: {{ project.assignment.freelancer_name }}</h4>
+
+                                <div class="client-assignment-details">
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Professional Title</strong>
+                                        {{ project.assignment.professional_title or 'Not specified' }}
+                                    </div>
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Agreed Amount</strong>
+                                        LKR {{ "{:,.2f}".format(project.assignment.agreed_amount) }}
+                                    </div>
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Assignment Status</strong>
+                                        <span class="client-assignment-status">
+                                            {{ project.assignment.assignment_status }}
+                                        </span>
+                                    </div>
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Start Date</strong>
+                                        {{ project.assignment.start_date.strftime('%Y-%m-%d') if project.assignment.start_date else 'Not specified' }}
+                                    </div>
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Expected Completion</strong>
+                                        {{ project.assignment.expected_end_date.strftime('%Y-%m-%d') if project.assignment.expected_end_date else (project.deadline or 'Not specified') }}
+                                    </div>
+
+                                    <div class="client-assignment-detail">
+                                        <strong>Actual Completion</strong>
+                                        {{ project.assignment.actual_end_date.strftime('%Y-%m-%d') if project.assignment.actual_end_date else 'Not completed yet' }}
+                                    </div>
+
+                                </div>
+
+                                <div class="client-progress-heading">
+                                    <span>Latest Project Progress</span>
+                                    <span>{{ project.assignment.progress }}%</span>
+                                </div>
+
+                                <progress class="client-progress-bar"
+                                          value="{{ project.assignment.progress }}"
+                                          max="100">
+                                    {{ project.assignment.progress }}%
+                                </progress>
+
+                                <div class="client-update-history">
+
+                                    <h4>Progress Update History</h4>
+
+                                    {% if project.assignment.updates %}
+
+                                        {% for update in project.assignment.updates %}
+
+                                            <div class="client-update-item">
+
+                                                <h5>{{ update.title }}</h5>
+
+                                                <div class="client-update-description">
+                                                    {{ update.description }}
+                                                </div>
+
+                                                <div class="client-update-meta">
+                                                    <span>
+                                                        <strong>Progress:</strong>
+                                                        {{ update.progress_percentage }}%
+                                                    </span>
+
+                                                    <span>
+                                                        <strong>Updated by:</strong>
+                                                        {{ update.updated_by or 'Not available' }}
+                                                    </span>
+
+                                                    <span>
+                                                        <strong>Date:</strong>
+                                                        {{ update.update_date.strftime('%Y-%m-%d %H:%M') if update.update_date else 'Not available' }}
+                                                    </span>
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        <p class="proposal-no-data">
+                                            The assignment has been created, but the freelancer has not submitted a progress update yet.
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="client-review-section">
+
+                                    <h4>Freelancer Review</h4>
+
+                                    {% if project.assignment.assignment_status == 'Completed' %}
+
+                                        {% if project.assignment.client_review_id %}
+
+                                            <div class="client-review-existing">
+                                                <p>
+                                                    <strong>Your review has been submitted.</strong>
+                                                </p>
+                                                <p>
+                                                    <strong>Rating:</strong>
+                                                    {{ project.assignment.client_review_rating }}/5
+                                                    {% for star in range(project.assignment.client_review_rating) %}★{% endfor %}
+                                                </p>
+
+                                                {% if project.assignment.client_review_comment %}
+                                                    <p>
+                                                        <strong>Your feedback:</strong>
+                                                        {{ project.assignment.client_review_comment }}
+                                                    </p>
+                                                {% endif %}
+                                            </div>
+
+                                        {% else %}
+
+                                            <p class="proposal-no-data">
+                                                This project is completed. Share your feedback about the freelancer.
+                                            </p>
+
+                                            <form method="POST"
+                                                  action="{{ url_for('main.submit_client_review', assignment_id=project.assignment.assignment_id) }}"
+                                                  class="client-review-form">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <div class="form-group">
+                                                    <label for="rating_{{ project.assignment.assignment_id }}">Rating</label>
+                                                    <select id="rating_{{ project.assignment.assignment_id }}"
+                                                            name="rating"
+                                                            required>
+                                                        <option value="">Select a rating</option>
+                                                        <option value="5">5 - Excellent</option>
+                                                        <option value="4">4 - Very Good</option>
+                                                        <option value="3">3 - Good</option>
+                                                        <option value="2">2 - Fair</option>
+                                                        <option value="1">1 - Poor</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label for="comment_{{ project.assignment.assignment_id }}">Review Comment (Optional)</label>
+                                                    <textarea id="comment_{{ project.assignment.assignment_id }}"
+                                                              name="comment"
+                                                              maxlength="1000"
+                                                              rows="4"
+                                                              placeholder="Share your experience working with this freelancer..."></textarea>
+                                                </div>
+
+                                                <button type="submit" class="auth-button">
+                                                    Submit Review
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <p class="proposal-no-data">
+                                            You can review the freelancer after the assignment is completed.
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p class="dashboard-description">
+            You haven't posted any projects yet.
+            Create your first AI project above to get started.
+        </p>
+
+    {% endif %}
+
+</div>
+</div>
+</section>
+{% endblock %}

@@ -1,0 +1,173 @@
+
+{% extends "base.html" %}
+
+{% block title %}My AI Services | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">FREELANCER SERVICES</span>
+            <h1>Manage Your AI Services</h1>
+            <p class="dashboard-description">
+                List your professional AI services, set your prices
+                and showcase what you offer.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+            <h2>Add a New Service</h2>
+
+            <form method="POST"
+                  action="{{ url_for('main.freelancer_services') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="service_id">Select AI Service</label>
+
+                    <select id="service_id" name="service_id" required>
+                        <option value="">Choose a service</option>
+
+                        {% for service in available_services %}
+                        <option value="{{ service.service_id }}">
+                            {{ service.service_name }} — {{ service.service_category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="starting_price">Starting Price (LKR)</label>
+
+                    <input type="number"
+                           id="starting_price"
+                           name="starting_price"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter your starting price"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="custom_description">
+                        Your Service Description
+                    </label>
+
+                    <textarea id="custom_description"
+                              name="custom_description"
+                              maxlength="1000"
+                              rows="5"
+                              placeholder="Describe what you offer to clients..."></textarea>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Add Service
+                </button>
+
+            </form>
+        </div>
+
+        <div class="dashboard-header">
+            <h2>My Listed Services</h2>
+            <p class="dashboard-description">
+                View and manage the services you currently offer through the platform.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card skills-list-card">
+
+            {% if my_services %}
+
+            <table class="services-table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Category</th>
+                        <th>Starting Price</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for service in my_services %}
+                    <tr>
+
+                        <td>{{ service.service_name }}</td>
+
+                        <td>{{ service.service_category }}</td>
+
+                        <td>
+                            LKR {{ "{:,.2f}".format(service.starting_price) }}
+                        </td>
+
+                        <td>
+                            {{ service.custom_description or 'Not specified' }}
+                        </td>
+
+                        <td>
+                            {% if service.is_active %}
+                                <span class="service-status-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="service-status-inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="skill-actions">
+
+                                <a href="{{ url_for('main.edit_freelancer_service', service_id=service.service_id) }}"
+                                   class="edit-skill-button">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('main.toggle_freelancer_service', service_id=service.service_id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="service-status-button {% if service.is_active %}deactivate-service-button{% else %}reactivate-service-button{% endif %}">
+
+                                        {% if service.is_active %}
+                                            Deactivate
+                                        {% else %}
+                                            Reactivate
+                                        {% endif %}
+
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+
+            <p class="dashboard-description">
+                You haven't listed any AI services yet.
+                Select a service above to get started.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

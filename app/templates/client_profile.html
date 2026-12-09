@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block title %}Client Profile | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">CLIENT PROFILE</span>
+            <h1>Manage Your Profile</h1>
+            <p class="dashboard-description">
+                Keep your personal and business information up to date.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+
+            <form method="POST"
+                  action="{{ url_for('main.client_profile') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text"
+                           id="full_name"
+                           name="full_name"
+                           value="{{ user.full_name }}"
+                           maxlength="120"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email"
+                           id="email"
+                           value="{{ user.email }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="client_type">Client Type</label>
+                    <input type="text"
+                           id="client_type"
+                           value="{{ profile.client_type }}"
+                           readonly>
+                </div>
+
+                {% if profile.client_type == "Organization" %}
+                <div class="form-group">
+                    <label for="organization_name">Organization Name</label>
+                    <input type="text"
+                           id="organization_name"
+                           name="organization_name"
+                           value="{{ profile.organization_name or '' }}"
+                           maxlength="150"
+                           required>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="contact_phone">Contact Phone</label>
+                    <input type="tel"
+                           id="contact_phone"
+                           name="contact_phone"
+                           value="{{ profile.contact_phone or '' }}"
+                           maxlength="30"
+                           placeholder="Enter your contact number">
+                </div>
+
+                <div class="form-group">
+                    <label for="website_url">Website URL</label>
+                    <input type="url"
+                           id="website_url"
+                           name="website_url"
+                           value="{{ profile.website_url or '' }}"
+                           maxlength="500"
+                           placeholder="https://example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="billing_address">Billing Address</label>
+                    <textarea id="billing_address"
+                              name="billing_address"
+                              maxlength="300"
+                              rows="4"
+                              placeholder="Enter your billing address">{{ profile.billing_address or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Save Profile
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

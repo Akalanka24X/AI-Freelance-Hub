@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Edit AI Skill | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">FREELANCER SKILLS</span>
+            <h1>Edit Your Skill</h1>
+            <p class="dashboard-description">
+                Update your proficiency and experience.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+
+            <form method="POST"
+                  action="{{ url_for('main.edit_freelancer_skill', skill_id=skill.skill_id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label>AI Skill</label>
+                    <input type="text"
+                           value="{{ skill.skill_name }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Skill Category</label>
+                    <input type="text"
+                           value="{{ skill.skill_category }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="proficiency_level">Proficiency Level</label>
+
+                    <select id="proficiency_level"
+                            name="proficiency_level"
+                            required>
+
+                        <option value="Intermediate"
+                            {% if skill.proficiency_level == 'Intermediate' %}selected{% endif %}>
+                            Intermediate
+                        </option>
+
+                        <option value="Advanced"
+                            {% if skill.proficiency_level == 'Advanced' %}selected{% endif %}>
+                            Advanced
+                        </option>
+
+                        <option value="Expert"
+                            {% if skill.proficiency_level == 'Expert' %}selected{% endif %}>
+                            Expert
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="years_experience">Years of Experience</label>
+
+                    <input type="number"
+                           id="years_experience"
+                           name="years_experience"
+                           min="0"
+                           max="255"
+                           value="{{ skill.years_experience if skill.years_experience is not none else '' }}">
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('main.freelancer_skills') }}">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

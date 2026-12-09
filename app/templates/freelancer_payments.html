@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payment History | AI Freelance Hub{% endblock %}
+
+{% block content %}
+
+<style>
+.freelancer-payments-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.freelancer-payment-card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+
+.freelancer-payment-card h2 {
+    margin-top: 0;
+    color: #172b4d;
+}
+
+.payment-summary-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.payment-summary-item {
+    padding: 13px;
+    background: #f6f8fb;
+    border-radius: 8px;
+}
+
+.payment-summary-item strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.payment-history-section {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e8ef;
+}
+
+.freelancer-payment-record {
+    padding: 16px;
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+}
+
+.freelancer-payment-record p {
+    margin: 9px 0;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.payment-status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.payment-status-failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.payment-status-refunded {
+    background: #e2e3f3;
+    color: #414477;
+}
+
+.payment-history-empty {
+    color: #687386;
+    text-align: center;
+    padding: 25px;
+}
+
+@media (max-width: 600px) {
+    .freelancer-payment-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<section class="freelancer-payments-container">
+
+    <div class="dashboard-header">
+        <h1>Payment History</h1>
+        <p class="dashboard-description">
+            View payments recorded for your assigned projects and monitor their status.
+        </p>
+    </div>
+
+    {% if assignments %}
+
+        {% for assignment in assignments %}
+
+            <div class="freelancer-payment-card">
+
+                <h2>{{ assignment.project_title }}</h2>
+
+                <div class="payment-summary-details">
+
+                    <div class="payment-summary-item">
+                        <strong>Client</strong>
+                        {{ assignment.client_name }}
+                    </div>
+
+                    <div class="payment-summary-item">
+                        <strong>Agreed Amount</strong>
+                        LKR {{ "{:,.2f}".format(assignment.agreed_amount) }}
+                    </div>
+
+                    <div class="payment-summary-item">
+                        <strong>Assignment Status</strong>
+                        {{ assignment.assignment_status }}
+                    </div>
+
+                </div>
+
+                <div class="payment-history-section">
+
+                    <h3>Payment Records</h3>
+
+                    {% if assignment.payments %}
+
+                        {% for payment in assignment.payments %}
+
+                            <div class="freelancer-payment-record">
+
+                                <p>
+                                    <strong>Payment ID:</strong>
+                                    {{ payment.payment_id }}
+                                </p>
+
+                                <p>
+                                    <strong>Amount:</strong>
+                                    LKR {{ "{:,.2f}".format(payment.amount) }}
+                                </p>
+
+                                <p>
+                                    <strong>Payment Method:</strong>
+                                    {{ payment.payment_method }}
+                                </p>
+
+                                <p>
+                                    <strong>Payment Date:</strong>
+                                    {{ payment.payment_date.strftime('%Y-%m-%d %H:%M') if payment.payment_date else 'Not available' }}
+                                </p>
+
+                                <p>
+                                    <strong>Status:</strong>
+
+                                    <span class="payment-status payment-status-{{ payment.payment_status|lower }}">
+                                        {{ payment.payment_status }}
+                                    </span>
+                                </p>
+
+                                {% if payment.transaction_reference %}
+                                    <p>
+                                        <strong>Transaction Reference:</strong>
+                                        {{ payment.transaction_reference }}
+                                    </p>
+                                {% endif %}
+
+                                {% if payment.notes %}
+                                    <p>
+                                        <strong>Notes:</strong>
+                                        {{ payment.notes }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="payment-history-empty">
+                            No payment records have been created for this assignment yet.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="freelancer-payment-card payment-history-empty">
+            <h3>No Payment History</h3>
+            <p>
+                Payment records will appear here when clients record payments
+                for your assigned projects.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

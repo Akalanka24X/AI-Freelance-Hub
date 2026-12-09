@@ -1,0 +1,620 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Assignments | AI Freelance Hub{% endblock %}
+
+{% block content %}
+
+<style>
+.assignments-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.assignment-card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, 0.04);
+}
+
+.assignment-card h2 {
+    margin-top: 0;
+    color: #172b4d;
+}
+
+.assignment-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.assignment-detail {
+    padding: 13px;
+    background: #f6f8fb;
+    border-radius: 8px;
+}
+
+.assignment-detail strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #34445d;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.progress-bar {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 10px 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar::-webkit-progress-bar {
+    background: #e8edf4;
+    border-radius: 20px;
+}
+
+.progress-bar::-webkit-progress-value {
+    background: #2764df;
+    border-radius: 20px;
+}
+
+.progress-bar::-moz-progress-bar {
+    background: #2764df;
+    border-radius: 20px;
+}
+
+.update-history {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #e3e8ef;
+}
+
+.progress-update {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.progress-update h4 {
+    margin: 0 0 8px;
+    color: #1b355b;
+}
+
+.progress-update p {
+    white-space: pre-line;
+}
+
+.assignment-form {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e8ef;
+}
+
+.assignment-form textarea {
+    min-height: 120px;
+}
+
+.assignment-empty {
+    text-align: center;
+    padding: 30px 15px;
+    color: #687386;
+}
+
+.assignment-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #e4f5eb;
+    color: #17663a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.assignment-status.completed {
+    background: #dce8ff;
+    color: #174a9c;
+}
+
+.completion-section {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f0f8f3;
+    border: 1px solid #cce8d5;
+    border-radius: 9px;
+}
+
+.completion-section p {
+    color: #315b40;
+}
+
+.completion-button {
+    background: #198754 !important;
+    margin-top: 10px;
+}
+
+.completion-button:hover {
+    background: #146c43 !important;
+}
+
+.freelancer-review-section {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f5f8ff;
+    border: 1px solid #dbe5f6;
+    border-radius: 9px;
+}
+
+.freelancer-review-section h3 {
+    margin: 0 0 8px;
+    color: #1b355b;
+}
+
+.freelancer-review-section p {
+    color: #52627a;
+}
+
+.freelancer-review-section select,
+.freelancer-review-section textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d7dee8;
+    border-radius: 7px;
+    background: #fff;
+    color: #26364d;
+    font: inherit;
+}
+
+.freelancer-review-section textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.freelancer-review-rating {
+    color: #b7791f;
+    font-weight: 700;
+}
+
+.freelancer-review-submitted {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-left: 3px solid #2764df;
+    border-radius: 5px;
+    background: #fff;
+    color: #46566d;
+}
+
+.freelancer-review-submitted p {
+    margin-bottom: 0;
+    white-space: pre-line;
+}
+
+.dispute-section {
+    margin-top: 24px;
+    padding: 20px;
+    background: #fffaf2;
+    border: 1px solid #f0dfbd;
+    border-radius: 9px;
+}
+
+.dispute-section h3 {
+    margin: 0 0 8px;
+    color: #684b19;
+}
+
+.dispute-section p {
+    color: #6d5a3d;
+}
+
+.dispute-section input[type="text"],
+.dispute-section textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d7dee8;
+    border-radius: 7px;
+    background: #fff;
+    color: #26364d;
+    font: inherit;
+}
+
+.dispute-section textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.dispute-button {
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .assignment-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<section class="assignments-container">
+
+    <div class="dashboard-header">
+        <h1>My Assignments</h1>
+        <p class="dashboard-description">
+            Manage your active projects and share progress updates with clients.
+        </p>
+    </div>
+
+    {% if assignments %}
+
+        {% for assignment in assignments %}
+
+            <div class="assignment-card">
+
+                <h2>{{ assignment.project_title }}</h2>
+
+                <p>{{ assignment.project_description }}</p>
+
+                <div class="assignment-details">
+
+                    <div class="assignment-detail">
+                        <strong>Client</strong>
+                        {{ assignment.client_name }}
+                    </div>
+
+                    <div class="assignment-detail">
+                        <strong>Agreed Amount</strong>
+                        LKR {{ "{:,.2f}".format(assignment.agreed_amount) }}
+                    </div>
+
+                    <div class="assignment-detail">
+                        <strong>Start Date</strong>
+                        {{ assignment.start_date or 'Not specified' }}
+                    </div>
+
+                    <div class="assignment-detail">
+                        <strong>Expected Completion</strong>
+                        {{ assignment.expected_end_date or assignment.deadline or 'Not specified' }}
+                    </div>
+
+                    <div class="assignment-detail">
+                        <strong>Assignment Status</strong>
+
+                        {% if assignment.assignment_status == 'Completed' %}
+                            <span class="assignment-status completed">
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="assignment-status">
+                                {{ assignment.assignment_status }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if assignment.actual_end_date %}
+                        <div class="assignment-detail">
+                            <strong>Actual Completion</strong>
+                            {{ assignment.actual_end_date }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="progress-heading">
+                    <span>Latest Project Progress</span>
+                    <span>{{ assignment.progress }}%</span>
+                </div>
+
+                <progress class="progress-bar"
+                          value="{{ assignment.progress }}"
+                          max="100">
+                    {{ assignment.progress }}%
+                </progress>
+
+                <div class="update-history">
+
+                    <h3>Progress Update History</h3>
+
+                    {% if assignment.updates %}
+
+                        {% for update in assignment.updates %}
+
+                            <div class="progress-update">
+
+                                <h4>{{ update.title }}</h4>
+
+                                <p>{{ update.description }}</p>
+
+                                <p>
+                                    <strong>Progress:</strong>
+                                    {{ update.progress_percentage }}%
+                                </p>
+
+                                <p>
+                                    <strong>Updated by:</strong>
+                                    {{ update.updated_by }}
+                                </p>
+
+                                <small>
+                                    {{ update.update_date.strftime('%Y-%m-%d %H:%M') if update.update_date else 'Date unavailable' }}
+                                </small>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="assignment-empty">
+                            No progress updates have been submitted yet.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                {% if assignment.assignment_status == 'Active' %}
+
+                    {% if assignment.progress >= 100 %}
+
+                        <div class="completion-section">
+
+                            <h3>Project Ready for Completion</h3>
+
+                            <p>
+                                You have reached 100% progress.
+                                Submit the completion action to notify the client
+                                and close this assignment.
+                            </p>
+
+                            <form method="POST"
+                                  action="{{ url_for('main.complete_freelancer_assignment', assignment_id=assignment.assignment_id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="auth-button completion-button">
+                                    Mark Assignment as Completed
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="assignment-form">
+
+                            <h3>Submit Progress Update</h3>
+
+                            <form method="POST"
+                                  action="{{ url_for('main.submit_project_update', assignment_id=assignment.assignment_id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <div class="form-group">
+                                    <label for="update_title_{{ assignment.assignment_id }}">
+                                        Update Title
+                                    </label>
+
+                                    <input type="text"
+                                           id="update_title_{{ assignment.assignment_id }}"
+                                           name="update_title"
+                                           maxlength="150"
+                                           placeholder="Enter update title"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="update_description_{{ assignment.assignment_id }}">
+                                        Update Description
+                                    </label>
+
+                                    <textarea id="update_description_{{ assignment.assignment_id }}"
+                                              name="update_description"
+                                              maxlength="1000"
+                                              rows="4"
+                                              placeholder="Describe the work completed and current progress..."
+                                              required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="progress_percentage_{{ assignment.assignment_id }}">
+                                        Progress Percentage
+                                    </label>
+
+                                    <input type="number"
+                                           id="progress_percentage_{{ assignment.assignment_id }}"
+                                           name="progress_percentage"
+                                           min="{{ assignment.progress }}"
+                                           max="100"
+                                           value="{{ assignment.progress }}"
+                                           required>
+
+                                    <small>
+                                        Progress must be between {{ assignment.progress }} and 100.
+                                        Progress cannot move backwards.
+                                    </small>
+                                </div>
+
+                                <button type="submit" class="auth-button">
+                                    Submit Progress Update
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                {% elif assignment.assignment_status == 'Completed' %}
+
+                    <div class="completion-section">
+                        <h3>Assignment Completed</h3>
+                        <p>
+                            This assignment has been completed successfully.
+                            Further progress updates are disabled.
+                        </p>
+                    </div>
+
+                    <div class="freelancer-review-section">
+                        <h3>Review Your Client</h3>
+                        <p>
+                            Share feedback about your experience working with
+                            {{ assignment.client_name }}.
+                        </p>
+
+                        {% if assignment.freelancer_review %}
+
+                            <div class="freelancer-review-submitted">
+                                <strong>Your submitted review</strong>
+                                <p class="freelancer-review-rating">
+                                    {{ assignment.freelancer_review.rating }}/5
+                                    {{ "★" * assignment.freelancer_review.rating }}{{ "☆" * (5 - assignment.freelancer_review.rating) }}
+                                </p>
+
+                                {% if assignment.freelancer_review.comment %}
+                                    <p>{{ assignment.freelancer_review.comment }}</p>
+                                {% else %}
+                                    <p>No written comment was provided.</p>
+                                {% endif %}
+
+                                <small>
+                                    Submitted:
+                                    {{ assignment.freelancer_review.created_at.strftime('%d %b %Y, %I:%M %p') if assignment.freelancer_review.created_at else 'Date unavailable' }}
+                                </small>
+                            </div>
+
+                        {% else %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.submit_freelancer_review', assignment_id=assignment.assignment_id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <div class="form-group">
+                                    <label for="freelancer_rating_{{ assignment.assignment_id }}">
+                                        Rating
+                                    </label>
+                                    <select id="freelancer_rating_{{ assignment.assignment_id }}"
+                                            name="rating"
+                                            required>
+                                        <option value="">Select a rating</option>
+                                        <option value="5">5 - Excellent</option>
+                                        <option value="4">4 - Very Good</option>
+                                        <option value="3">3 - Good</option>
+                                        <option value="2">2 - Fair</option>
+                                        <option value="1">1 - Poor</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="freelancer_comment_{{ assignment.assignment_id }}">
+                                        Review Comment (Optional)
+                                    </label>
+                                    <textarea id="freelancer_comment_{{ assignment.assignment_id }}"
+                                              name="comment"
+                                              maxlength="1000"
+                                              rows="4"
+                                              placeholder="Share your experience working with this client..."></textarea>
+                                </div>
+
+                                <button type="submit" class="auth-button">
+                                    Submit Client Review
+                                </button>
+                            </form>
+
+                        {% endif %}
+                    </div>
+
+                {% endif %}
+
+                <div class="dispute-section">
+                    <h3>Need to Raise a Dispute?</h3>
+                    <p>
+                        Report a payment, communication, deliverable, or other
+                        assignment-related issue. Your dispute will be submitted
+                        for review.
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('main.raise_dispute', assignment_id=assignment.assignment_id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="form-group">
+                            <label for="dispute_subject_{{ assignment.assignment_id }}">
+                                Dispute Subject
+                            </label>
+                            <input type="text"
+                                   id="dispute_subject_{{ assignment.assignment_id }}"
+                                   name="subject"
+                                   maxlength="300"
+                                   placeholder="Briefly describe the issue"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dispute_description_{{ assignment.assignment_id }}">
+                                Dispute Description
+                            </label>
+                            <textarea id="dispute_description_{{ assignment.assignment_id }}"
+                                      name="description"
+                                      maxlength="4000"
+                                      rows="5"
+                                      placeholder="Explain the issue and include relevant details..."
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="auth-button dispute-button">
+                            Submit Dispute
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="assignment-card assignment-empty">
+            <h3>No Assignments Yet</h3>
+
+            <p>
+                You don't have any assigned projects yet.
+                Once a client accepts your proposal, the assignment will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

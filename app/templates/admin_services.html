@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}AI Service Management | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-services-container {
+    max-width: 1220px;
+    margin: 36px auto;
+    padding: 0 20px 40px;
+}
+.admin-services-header { margin-bottom: 24px; }
+.admin-services-header h1 { margin: 0 0 8px; color: #172b4d; }
+.admin-services-header p { margin: 0; color: #5b6575; line-height: 1.55; }
+.admin-services-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.admin-services-stat,
+.admin-services-panel {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-services-stat { padding: 16px 18px; }
+.admin-services-stat span {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-services-stat strong { color: #172b4d; font-size: 25px; }
+.admin-services-panel { padding: 20px; margin-bottom: 20px; }
+.admin-services-panel h2 { margin: 0 0 6px; color: #1b355b; font-size: 20px; }
+.admin-services-panel-intro {
+    margin: 0 0 18px;
+    color: #66758a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.admin-services-form-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr);
+    gap: 14px;
+}
+.admin-services-field { display: flex; flex-direction: column; gap: 6px; }
+.admin-services-field-full { grid-column: 1 / -1; }
+.admin-services-field label { color: #34445d; font-size: 13px; font-weight: 700; }
+.admin-services-field input,
+.admin-services-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    color: #263b5b;
+    font: inherit;
+    font-size: 13px;
+}
+.admin-services-field textarea { min-height: 82px; resize: vertical; }
+.admin-services-field input:focus,
+.admin-services-field textarea:focus,
+.admin-services-search input:focus,
+.admin-services-inline-form input:focus,
+.admin-services-inline-form textarea:focus,
+.admin-services-status-form select:focus {
+    outline: 2px solid rgba(39, 100, 223, .18);
+    border-color: #7da2ed;
+}
+.admin-services-help { color: #7b8798; font-size: 11px; }
+.admin-services-primary,
+.admin-services-clear,
+.admin-services-edit-toggle,
+.admin-services-update {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.admin-services-primary,
+.admin-services-update { background: #2764df; color: #fff; }
+.admin-services-primary:hover,
+.admin-services-update:hover { background: #1e50b5; }
+.admin-services-edit-toggle { background: #edf1f6; color: #40516a; }
+.admin-services-edit-toggle:hover { background: #e1e7ef; }
+.admin-services-form-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.admin-services-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.admin-services-toolbar h2 { margin: 0 0 5px; }
+.admin-services-toolbar p { margin: 0; color: #66758a; font-size: 13px; }
+.admin-services-search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-services-search input {
+    width: min(310px, 65vw);
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    color: #263b5b;
+    font: inherit;
+}
+.admin-services-search button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    background: #2764df;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-services-clear { background: #edf1f6; color: #40516a; }
+.admin-services-table-wrap { width: 100%; overflow-x: auto; }
+.admin-services-table {
+    width: 100%;
+    min-width: 1010px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.admin-services-table th,
+.admin-services-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: middle;
+}
+.admin-services-table th { background: #f5f7fa; color: #34445d; font-weight: 700; white-space: nowrap; }
+.admin-services-table td { color: #46566d; }
+.admin-services-table tbody tr:hover { background: #fafbfd; }
+.admin-services-name { min-width: 180px; color: #263b5b !important; font-weight: 600; }
+.admin-services-description { min-width: 220px; max-width: 310px; line-height: 1.45; }
+.admin-services-category { min-width: 150px; }
+.admin-services-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-services-status.status-active { background: #e4f5eb; color: #17663a; }
+.admin-services-status.status-inactive { background: #edf1f6; color: #536176; }
+.admin-services-actions { min-width: 245px; }
+.admin-services-status-form { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.admin-services-status-form select {
+    min-width: 112px;
+    padding: 8px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-services-update { padding: 8px 11px; white-space: nowrap; }
+.admin-services-inline-editor {
+    margin-top: 10px;
+    padding: 13px;
+    border: 1px solid #e1e7ef;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+.admin-services-inline-form { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.admin-services-inline-form input,
+.admin-services-inline-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 6px;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-services-inline-form textarea { grid-column: 1 / -1; min-height: 62px; resize: vertical; }
+.admin-services-inline-form button { justify-self: start; }
+.admin-services-empty {
+    padding: 34px 18px;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #718096;
+    text-align: center;
+}
+.admin-services-note { margin: 14px 0 0; color: #718096; font-size: 12px; line-height: 1.5; }
+@media (max-width: 650px) {
+    .admin-services-container { margin-top: 24px; padding: 0 12px 28px; }
+    .admin-services-panel { padding: 15px; }
+    .admin-services-form-grid,
+    .admin-services-inline-form { grid-template-columns: 1fr; }
+    .admin-services-field-full,
+    .admin-services-inline-form textarea { grid-column: auto; }
+    .admin-services-search { width: 100%; }
+    .admin-services-search input { flex: 1; min-width: 0; }
+}
+</style>
+
+<section class="admin-services-container">
+    <div class="admin-services-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>AI Service Management</h1>
+        <p>Create and maintain the AI services freelancers can offer and clients can request across the platform.</p>
+    </div>
+
+    <div class="admin-services-summary">
+        <div class="admin-services-stat">
+            <span>Services Shown</span>
+            <strong>{{ services|length }}</strong>
+        </div>
+        <div class="admin-services-stat">
+            <span>Active Services Shown</span>
+            <strong>{{ services|selectattr('is_active', 'equalto', true)|list|length }}</strong>
+        </div>
+        <div class="admin-services-stat">
+            <span>Inactive Services Shown</span>
+            <strong>{{ services|selectattr('is_active', 'equalto', false)|list|length }}</strong>
+        </div>
+    </div>
+
+    <section class="admin-services-panel">
+        <h2>Add AI Service</h2>
+        <p class="admin-services-panel-intro">Add a service that freelancers can offer and clients can select when creating project requirements.</p>
+
+        <form method="POST" action="{{ url_for('main.admin_services') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="add">
+
+            <div class="admin-services-form-grid">
+                <div class="admin-services-field">
+                    <label for="new-service-name">Service Name</label>
+                    <input id="new-service-name" type="text" name="service_name" maxlength="120" required placeholder="e.g. AI Model Deployment">
+                    <span class="admin-services-help">Maximum 120 characters.</span>
+                </div>
+                <div class="admin-services-field">
+                    <label for="new-service-category">Service Category</label>
+                    <input id="new-service-category" type="text" name="service_category" maxlength="80" required placeholder="e.g. Machine Learning">
+                    <span class="admin-services-help">Maximum 80 characters.</span>
+                </div>
+                <div class="admin-services-field admin-services-field-full">
+                    <label for="new-service-description">Description (Optional)</label>
+                    <textarea id="new-service-description" name="service_description" maxlength="500" placeholder="Describe this AI service"></textarea>
+                    <span class="admin-services-help">Maximum 500 characters.</span>
+                </div>
+            </div>
+
+            <div class="admin-services-form-actions">
+                <button class="admin-services-primary" type="submit">Add Service</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-services-panel">
+        <div class="admin-services-toolbar">
+            <div>
+                <h2>Existing AI Services</h2>
+                <p>Edit service information or change whether a service is available on the platform.</p>
+            </div>
+
+            <form class="admin-services-search" method="GET" action="{{ url_for('main.admin_services') }}">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search service or category"
+                    maxlength="120"
+                    aria-label="Search AI services">
+                <button type="submit">Search</button>
+                {% if search_query %}
+                    <a class="admin-services-clear" href="{{ url_for('main.admin_services') }}">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if services %}
+            <div class="admin-services-table-wrap">
+                <table class="admin-services-table">
+                    <thead>
+                        <tr>
+                            <th>Service ID</th>
+                            <th>Service Name</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Manage Service</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service in services %}
+                            <tr>
+                                <td>{{ service.service_id }}</td>
+                                <td class="admin-services-name">{{ service.service_name }}</td>
+                                <td class="admin-services-description">{{ service.service_description or '—' }}</td>
+                                <td class="admin-services-category">{{ service.service_category }}</td>
+                                <td>
+                                    <span class="admin-services-status status-{{ 'active' if service.is_active else 'inactive' }}">
+                                        {{ 'Active' if service.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td class="admin-services-actions">
+                                    <details>
+                                        <summary class="admin-services-edit-toggle">Edit</summary>
+                                        <div class="admin-services-inline-editor">
+                                            <form class="admin-services-inline-form" method="POST" action="{{ url_for('main.admin_services') }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="action" value="edit">
+                                                <input type="hidden" name="service_id" value="{{ service.service_id }}">
+                                                <input type="text" name="service_name" value="{{ service.service_name }}" maxlength="120" required aria-label="Service name">
+                                                <input type="text" name="service_category" value="{{ service.service_category }}" maxlength="80" required aria-label="Service category">
+                                                <textarea name="service_description" maxlength="500" aria-label="Service description" placeholder="Optional description">{{ service.service_description or '' }}</textarea>
+                                                <button class="admin-services-update" type="submit">Save Changes</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <form class="admin-services-status-form" method="POST" action="{{ url_for('main.admin_services') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="status">
+                                        <input type="hidden" name="service_id" value="{{ service.service_id }}">
+                                        <select name="is_active" aria-label="Status for {{ service.service_name }}" required>
+                                            <option value="1" {% if service.is_active %}selected{% endif %}>Active</option>
+                                            <option value="0" {% if not service.is_active %}selected{% endif %}>Inactive</option>
+                                        </select>
+                                        <button class="admin-services-update" type="submit">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-services-empty">
+                {% if search_query %}
+                    No AI services matched "{{ search_query }}".
+                {% else %}
+                    No AI services have been added yet.
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <p class="admin-services-note">
+            Deactivating a service preserves existing freelancer service records and project service links. New selection availability is controlled by the platform's active-service filters.
+        </p>
+    </section>
+</section>
+{% endblock %}

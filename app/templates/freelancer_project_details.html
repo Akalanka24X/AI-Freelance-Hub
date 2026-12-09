@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.project_title }} | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.project-detail-container { max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+.project-detail-back { display: inline-block; margin-bottom: 18px; color: #2458b8; text-decoration: none; font-weight: 600; }
+.project-detail-header, .project-detail-section { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 24px; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(20, 35, 60, .04); }
+.project-detail-header h1 { margin: 0 0 12px; color: #172b4d; }
+.project-detail-description { color: #4f5e73; line-height: 1.7; white-space: pre-line; }
+.project-detail-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+.project-detail-meta div { background: #f6f8fb; border-radius: 8px; padding: 12px; color: #34445d; }
+.project-detail-section h2 { margin: 0 0 16px; color: #1b355b; font-size: 20px; }
+.project-detail-list { display: grid; gap: 10px; }
+.project-detail-item { padding: 13px 15px; background: #f8fafc; border: 1px solid #e8edf3; border-radius: 8px; }
+.project-detail-item strong { color: #263b5b; }
+.project-detail-tag { display: inline-block; margin-left: 7px; padding: 3px 8px; border-radius: 20px; background: #e8eefc; color: #294b8e; font-size: 12px; }
+.project-detail-empty { color: #687386; }
+.proposal-form { display: grid; gap: 16px; }
+.proposal-field { display: grid; gap: 7px; }
+.proposal-field label { color: #263b5b; font-weight: 600; }
+.proposal-field input, .proposal-field textarea { width: 100%; box-sizing: border-box; border: 1px solid #cfd8e5; border-radius: 8px; padding: 11px 12px; color: #24344d; font: inherit; }
+.proposal-field textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+.proposal-field input:focus, .proposal-field textarea:focus { outline: 2px solid rgba(37, 99, 235, .18); border-color: #2563eb; }
+.proposal-submit-button { justify-self: start; border: 0; border-radius: 8px; background: #2563eb; color: #fff; padding: 12px 20px; font-weight: 700; cursor: pointer; }
+.proposal-submit-button:hover { background: #1d4ed8; }
+.proposal-status { border: 1px solid #d7e2f3; background: #f6f9ff; border-radius: 9px; padding: 15px; color: #263b5b; }
+.proposal-status p { margin: 7px 0 0; }
+.proposal-status strong { color: #172b4d; }
+@media (max-width: 600px) { .project-detail-header, .project-detail-section { padding: 18px; } .proposal-submit-button { width: 100%; } }
+</style>
+
+<div class="project-detail-container">
+    <a class="project-detail-back" href="{{ url_for('main.browse_freelancer_projects') }}">&larr; Back to Available Projects</a>
+
+    <section class="project-detail-header">
+        <h1>{{ project.project_title }}</h1>
+        <div class="project-detail-description">{{ project.project_description }}</div>
+        <div class="project-detail-meta">
+            <div><strong>Client</strong><br>{{ project.client_display }}</div>
+            <div><strong>Budget</strong><br>{{ project.budget_display }}</div>
+            <div><strong>Deadline</strong><br>{{ project.deadline or 'Not specified' }}</div>
+            <div><strong>Posted</strong><br>{{ project.created_at or 'Not available' }}</div>
+        </div>
+    </section>
+
+    <section class="project-detail-section">
+        <h2>Project Requirements</h2>
+        {% if requirements %}
+            <div class="project-detail-list">
+                {% for item in requirements %}
+                    <div class="project-detail-item">
+                        <strong>{{ item.type }}:</strong> {{ item.description }}
+                        {% if item.is_mandatory %}<span class="project-detail-tag">Mandatory</span>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="project-detail-empty">No additional requirements were specified.</p>
+        {% endif %}
+    </section>
+
+    <section class="project-detail-section">
+        <h2>Required AI Skills</h2>
+        {% if required_skills %}
+            <div class="project-detail-list">
+                {% for skill in required_skills %}
+                    <div class="project-detail-item">
+                        <strong>{{ skill.skill_name }}</strong> <span class="project-detail-tag">{{ skill.skill_category }}</span>
+                        <div>Minimum proficiency: {{ skill.minimum_proficiency }}
+                            {% if skill.is_mandatory %}<span class="project-detail-tag">Mandatory</span>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="project-detail-empty">No specific AI skills were required.</p>
+        {% endif %}
+    </section>
+
+    <section class="project-detail-section">
+        <h2>Associated AI Services</h2>
+        {% if required_services %}
+            <div class="project-detail-list">
+                {% for service in required_services %}
+                    <div class="project-detail-item">
+                        <strong>{{ service.service_name }}</strong>
+                        <span class="project-detail-tag">{{ service.service_category }}</span>
+                        {% if service.is_primary %}<span class="project-detail-tag">Primary Service</span>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="project-detail-empty">No specific AI services were selected.</p>
+        {% endif %}
+    </section>
+
+    <section class="project-detail-section">
+        <h2>Your Proposal</h2>
+        {% if existing_proposal %}
+            <div class="proposal-status">
+                <strong>Proposal already submitted</strong>
+                <p><strong>Status:</strong> {{ existing_proposal.status }}</p>
+                <p><strong>Proposed amount:</strong> LKR {{ "{:,.2f}".format(existing_proposal.proposed_amount) }}</p>
+                <p><strong>Estimated duration:</strong> {{ existing_proposal.estimated_duration_days }} days</p>
+                <p><strong>Submitted:</strong> {{ existing_proposal.submitted_at }}</p>
+                <p>Your proposal has been recorded. You cannot submit another proposal for the same project.</p>
+            </div>
+        {% else %}
+            <p class="project-detail-empty">Interested in this project? Send the client your proposal.</p>
+            <form class="proposal-form" method="POST" action="{{ url_for('main.submit_project_proposal', project_id=project.project_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="proposal-field">
+                    <label for="cover_letter">Cover Letter</label>
+                    <textarea id="cover_letter" name="cover_letter" maxlength="2000" required placeholder="Explain why you are suitable for this project, your relevant experience, and how you would approach the work."></textarea>
+                    <small>Maximum 2000 characters.</small>
+                </div>
+
+                <div class="proposal-field">
+                    <label for="proposed_amount">Your Proposed Amount (LKR)</label>
+                    <input type="number" id="proposed_amount" name="proposed_amount" min="0.01" max="9999999999.99" step="0.01" required placeholder="Example: 75000.00">
+                </div>
+
+                <div class="proposal-field">
+                    <label for="estimated_duration_days">Estimated Duration (Days)</label>
+                    <input type="number" id="estimated_duration_days" name="estimated_duration_days" min="1" step="1" required placeholder="Example: 30">
+                </div>
+
+                <button class="proposal-submit-button" type="submit">Submit Proposal</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,353 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Payments | AI Freelance Hub{% endblock %}
+
+{% block content %}
+
+<style>
+.payments-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.payment-assignment-card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+
+.payment-assignment-card h2 {
+    color: #172b4d;
+    margin-top: 0;
+}
+
+.payment-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.payment-detail {
+    padding: 13px;
+    background: #f6f8fb;
+    border-radius: 8px;
+}
+
+.payment-detail strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.payment-form-section {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e8ef;
+}
+
+.payment-history {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e8ef;
+}
+
+.payment-record {
+    padding: 16px;
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.payment-status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.payment-status-failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.payment-status-refunded {
+    background: #e2e3f3;
+    color: #414477;
+}
+
+.payment-confirm-form {
+    margin-top: 14px;
+}
+
+.payment-confirm-button {
+    width: auto;
+    background: #198754 !important;
+}
+
+.payment-confirm-button:hover {
+    background: #146c43 !important;
+}
+
+.payment-empty {
+    color: #687386;
+    text-align: center;
+    padding: 25px;
+}
+
+@media (max-width: 600px) {
+    .payment-assignment-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<section class="payments-container">
+
+    <div class="dashboard-header">
+        <h1>My Payments</h1>
+        <p class="dashboard-description">
+            Record payments and monitor payment history for your assigned projects.
+        </p>
+    </div>
+
+    {% if assignments %}
+
+        {% for assignment in assignments %}
+
+            <div class="payment-assignment-card">
+
+                <h2>{{ assignment.project_title }}</h2>
+
+                <div class="payment-details">
+
+                    <div class="payment-detail">
+                        <strong>Assigned Freelancer</strong>
+                        {{ assignment.freelancer_name }}
+                    </div>
+
+                    <div class="payment-detail">
+                        <strong>Agreed Amount</strong>
+                        LKR {{ "{:,.2f}".format(assignment.agreed_amount) }}
+                    </div>
+
+                    <div class="payment-detail">
+                        <strong>Assignment Status</strong>
+                        {{ assignment.assignment_status }}
+                    </div>
+
+                </div>
+
+                <div class="payment-form-section">
+
+                    <h3>Record a Payment</h3>
+
+                    <p class="dashboard-description">
+                        Payments are recorded manually for demonstration.
+                        New payment records begin with Pending status.
+                    </p>
+
+                    {% if assignment.assignment_status in ('Active', 'Completed') %}
+
+                        <form method="POST"
+                              action="{{ url_for('main.client_payments') }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <input type="hidden"
+                                   name="assignment_id"
+                                   value="{{ assignment.assignment_id }}">
+
+                            <div class="form-group">
+                                <label for="amount_{{ assignment.assignment_id }}">
+                                    Payment Amount (LKR)
+                                </label>
+
+                                <input type="number"
+                                       id="amount_{{ assignment.assignment_id }}"
+                                       name="amount"
+                                       min="0.01"
+                                       step="0.01"
+                                       placeholder="Enter payment amount"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="method_{{ assignment.assignment_id }}">
+                                    Payment Method
+                                </label>
+
+                                <select id="method_{{ assignment.assignment_id }}"
+                                        name="payment_method"
+                                        required>
+                                    <option value="">Select payment method</option>
+                                    <option value="BankTransfer">Bank Transfer</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="PayPal">PayPal</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reference_{{ assignment.assignment_id }}">
+                                    Transaction Reference (Optional)
+                                </label>
+
+                                <input type="text"
+                                       id="reference_{{ assignment.assignment_id }}"
+                                       name="transaction_reference"
+                                       maxlength="200"
+                                       placeholder="Enter transaction reference">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes_{{ assignment.assignment_id }}">
+                                    Notes (Optional)
+                                </label>
+
+                                <textarea id="notes_{{ assignment.assignment_id }}"
+                                          name="notes"
+                                          maxlength="1000"
+                                          rows="3"
+                                          placeholder="Additional payment information"></textarea>
+                            </div>
+
+                            <button type="submit" class="auth-button">
+                                Record Payment
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p class="payment-empty">
+                            Payments cannot be recorded for this assignment status.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="payment-history">
+
+                    <h3>Payment History</h3>
+
+                    {% if assignment.payments %}
+
+                        {% for payment in assignment.payments %}
+
+                            <div class="payment-record">
+
+                                <p>
+                                    <strong>Payment ID:</strong>
+                                    {{ payment.payment_id }}
+                                </p>
+
+                                <p>
+                                    <strong>Amount:</strong>
+                                    LKR {{ "{:,.2f}".format(payment.amount) }}
+                                </p>
+
+                                <p>
+                                    <strong>Method:</strong>
+                                    {{ payment.payment_method }}
+                                </p>
+
+                                <p>
+                                    <strong>Date:</strong>
+                                    {{ payment.payment_date.strftime('%Y-%m-%d %H:%M') if payment.payment_date else 'Not available' }}
+                                </p>
+
+                                <p>
+                                    <strong>Status:</strong>
+
+                                    <span class="payment-status payment-status-{{ payment.payment_status|lower }}">
+                                        {{ payment.payment_status }}
+                                    </span>
+                                </p>
+
+                                {% if payment.transaction_reference %}
+                                    <p>
+                                        <strong>Transaction Reference:</strong>
+                                        {{ payment.transaction_reference }}
+                                    </p>
+                                {% endif %}
+
+                                {% if payment.notes %}
+                                    <p>
+                                        <strong>Notes:</strong>
+                                        {{ payment.notes }}
+                                    </p>
+                                {% endif %}
+
+                                {% if payment.payment_status == 'Pending' %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('main.complete_client_payment', payment_id=payment.payment_id) }}"
+                                          class="payment-confirm-form">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="auth-button payment-confirm-button">
+                                            Mark as Completed
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="payment-empty">
+                            No payment records have been created for this assignment.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="payment-assignment-card payment-empty">
+            <h3>No Assigned Projects</h3>
+            <p>
+                Payment records will appear here after a freelancer
+                has been assigned to one of your projects.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

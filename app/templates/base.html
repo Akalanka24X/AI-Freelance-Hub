@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AI Freelance Hub{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="{{ url_for('main.home') }}" class="brand">
+                <span class="brand-icon">AI</span>
+                Freelance Hub
+            </a>
+
+            <nav>
+                <a href="{{ url_for('main.home') }}">Home</a>
+
+                {% if session.get("user_id") %}
+
+                    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+                    {% if session.get("user_role") == "Freelancer" %}
+
+                        <a href="{{ url_for('main.freelancer_profile') }}">
+                            My Profile
+                        </a>
+
+                        <a href="{{ url_for('main.freelancer_skills') }}">
+                            My Skills
+                        </a>
+
+                        <a href="{{ url_for('main.freelancer_services') }}">
+                            My Services
+                        </a>
+
+                        <a href="{{ url_for('main.browse_freelancer_projects') }}">
+                            Browse Projects
+                        </a>
+
+                        <a href="{{ url_for('main.freelancer_proposals') }}">
+                            My Proposals
+                        </a>
+                        <a href="{{ url_for('main.freelancer_assignments') }}">
+                            My Assignments
+                        </a>
+                        <a href="{{ url_for('main.freelancer_payment_history') }}">
+                            Payment History
+                        </a>
+                        <a href="{{ url_for('main.freelancer_reviews') }}">
+                            My Reviews
+                        </a>
+                        <a href="{{ url_for('main.my_disputes') }}">My Disputes</a>
+                    {% elif session.get("user_role") == "Client" %}
+
+                        <a href="{{ url_for('main.client_projects') }}">
+                            My Projects
+                        </a>
+
+                        <a href="{{ url_for('main.client_payments') }}">
+                            My Payments
+                        </a>
+
+                        <a href="{{ url_for('main.client_profile') }}">
+                            My Profile
+                        </a>
+                        <a href="{{ url_for('main.my_disputes') }}">My Disputes</a>
+                    {% elif session.get("user_role") in ["Administrator", "Manager"] %}
+                        {% if session.get("user_role") == "Administrator" %}
+                            <a href="{{ url_for('main.admin_users') }}">User Management</a>
+                            <a href="{{ url_for('main.admin_skills') }}">AI Skill Management</a>
+                            <a href="{{ url_for('main.admin_services') }}">AI Service Management</a>
+                            <a href="{{ url_for('main.admin_payments') }}">Payment Management</a>
+                            <a href="{{ url_for('main.admin_projects') }}">Project Monitoring</a>
+                        {% endif %}
+                        <a href="{{ url_for('main.manager_reports') }}">Manager Reports</a>
+                        <a href="{{ url_for('main.admin_disputes') }}">Dispute Management</a>
+                    {% endif %}
+
+                    <span class="nav-welcome">
+                        Hi, {{ session.get("user_name") }}
+                    </span>
+
+                    <form method="POST"
+                          action="{{ url_for('main.logout') }}"
+                          class="nav-logout-form">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit" class="nav-login">
+                            Logout
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('main.login') }}" class="nav-login">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('main.register') }}">
+                        Create Account
+                    </a>
+
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}"
+                         role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer" id="contact">
+        <div class="container">
+            <p>AI Freelance Hub</p>
+            <p>Connecting AI talent with innovative projects.</p>
+            <small>&copy; 2026 AI Freelance Hub. All rights reserved.</small>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

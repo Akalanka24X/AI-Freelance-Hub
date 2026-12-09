@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Reports | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.manager-reports-container {
+    max-width: 1250px;
+    margin: 36px auto;
+    padding: 0 20px 40px;
+}
+.manager-reports-header {
+    margin-bottom: 24px;
+}
+.manager-reports-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.manager-reports-header p {
+    margin: 0;
+    color: #5b6575;
+}
+.manager-report-summary,
+.manager-report-section {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.manager-report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+.manager-report-stat {
+    padding: 14px;
+    border-radius: 8px;
+    background: #f5f7fa;
+}
+.manager-report-stat span {
+    display: block;
+    color: #66758a;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+.manager-report-stat strong {
+    display: block;
+    color: #172b4d;
+    font-size: 25px;
+}
+.manager-report-section h2 {
+    margin: 0 0 8px;
+    color: #1b355b;
+    font-size: 20px;
+}
+.manager-report-description {
+    margin: 0 0 16px;
+    color: #66758a;
+    font-size: 14px;
+}
+.manager-report-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+.manager-report-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.manager-report-table th,
+.manager-report-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: top;
+}
+.manager-report-table th {
+    background: #f5f7fa;
+    color: #34445d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.manager-report-table td {
+    color: #46566d;
+}
+.manager-report-table tbody tr:hover {
+    background: #fafbfd;
+}
+.manager-report-number {
+    text-align: right !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.manager-report-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    background: #edf1f6;
+    color: #40516a;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.manager-report-status.completed,
+.manager-report-status.accepted {
+    background: #e4f5eb;
+    color: #17663a;
+}
+.manager-report-status.inprogress,
+.manager-report-status.underreview {
+    background: #e5efff;
+    color: #2453a6;
+}
+.manager-report-status.open,
+.manager-report-status.pending {
+    background: #fff4d6;
+    color: #805a00;
+}
+.manager-report-empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: #718096;
+    background: #f8fafc;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+}
+.manager-report-note {
+    margin-top: 12px;
+    color: #718096;
+    font-size: 12px;
+}
+@media (max-width: 600px) {
+    .manager-reports-container {
+        margin-top: 24px;
+        padding: 0 12px 28px;
+    }
+    .manager-report-section,
+    .manager-report-summary {
+        padding: 15px;
+    }
+}
+</style>
+
+<section class="manager-reports-container">
+    <div class="manager-reports-header">
+        <span class="eyebrow">PLATFORM ANALYTICS</span>
+        <h1>Manager Reports</h1>
+        <p>Review freelancer and client performance, AI service activity, project publishing trends and completed revenue.</p>
+    </div>
+
+    <div class="manager-report-summary">
+        <div class="manager-report-stat">
+            <span>Freelancer / Project Records</span>
+            <strong>{{ freelancer_reports|length }}</strong>
+        </div>
+        <div class="manager-report-stat">
+            <span>Client Project Records</span>
+            <strong>{{ client_reports|length }}</strong>
+        </div>
+        <div class="manager-report-stat">
+            <span>AI Services Reported</span>
+            <strong>{{ service_reports|length }}</strong>
+        </div>
+        <div class="manager-report-stat">
+            <span>Months with Published Projects</span>
+            <strong>{{ project_trend_reports|length }}</strong>
+        </div>
+        <div class="manager-report-stat">
+            <span>Months with Completed Payments</span>
+            <strong>{{ revenue_reports|length }}</strong>
+        </div>
+    </div>
+
+    <section class="manager-report-section">
+        <h2>Freelancer and Project Performance</h2>
+        <p class="manager-report-description">
+            Project assignments, proposal outcomes, completed payments, outstanding amounts and freelancer ratings.
+        </p>
+
+        {% if freelancer_reports %}
+            <div class="manager-report-table-wrap">
+                <table class="manager-report-table">
+                    <thead>
+                        <tr>
+                            <th>Freelancer</th>
+                            <th>Professional Title</th>
+                            <th>Project</th>
+                            <th>Client</th>
+                            <th>Project Status</th>
+                            <th>Proposal Status</th>
+                            <th class="manager-report-number">Agreed Amount (LKR)</th>
+                            <th class="manager-report-number">Completed Payments (LKR)</th>
+                            <th class="manager-report-number">Outstanding (LKR)</th>
+                            <th class="manager-report-number">Average Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in freelancer_reports %}
+                            <tr>
+                                <td>{{ report.freelancer_name }}</td>
+                                <td>{{ report.professional_title or 'Not specified' }}</td>
+                                <td>{{ report.project_title or 'No project' }}</td>
+                                <td>{{ report.client_name or 'Not available' }}</td>
+                                <td>
+                                    {% if report.project_status %}
+                                        <span class="manager-report-status {{ report.project_status|lower|replace(' ', '') }}">{{ report.project_status }}</span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if report.proposal_status %}
+                                        <span class="manager-report-status {{ report.proposal_status|lower|replace(' ', '') }}">{{ report.proposal_status }}</span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.agreed_amount or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.completed_payments or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.outstanding_amount or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:.2f}".format(report.average_rating) if report.average_rating is not none else '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="manager-report-empty">No freelancer or project report records are available.</div>
+        {% endif %}
+    </section>
+
+    <section class="manager-report-section">
+        <h2>Client, Project and Payment Summary</h2>
+        <p class="manager-report-description">
+            Client project activity, proposal counts, selected freelancers and payment balances.
+        </p>
+
+        {% if client_reports %}
+            <div class="manager-report-table-wrap">
+                <table class="manager-report-table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Organization</th>
+                            <th>Project</th>
+                            <th>Project Status</th>
+                            <th class="manager-report-number">Total Proposals</th>
+                            <th class="manager-report-number">Accepted</th>
+                            <th class="manager-report-number">Rejected</th>
+                            <th class="manager-report-number">Pending</th>
+                            <th>Selected Freelancer</th>
+                            <th class="manager-report-number">Agreed Amount (LKR)</th>
+                            <th class="manager-report-number">Completed Payments (LKR)</th>
+                            <th class="manager-report-number">Pending Payments (LKR)</th>
+                            <th class="manager-report-number">Outstanding (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in client_reports %}
+                            <tr>
+                                <td>{{ report.client_name }}</td>
+                                <td>{{ report.organization_name or 'Individual client' }}</td>
+                                <td>{{ report.project_title }}</td>
+                                <td>
+                                    <span class="manager-report-status {{ report.project_status|lower|replace(' ', '') }}">{{ report.project_status }}</span>
+                                </td>
+                                <td class="manager-report-number">{{ report.total_proposals or 0 }}</td>
+                                <td class="manager-report-number">{{ report.accepted_proposals or 0 }}</td>
+                                <td class="manager-report-number">{{ report.rejected_proposals or 0 }}</td>
+                                <td class="manager-report-number">{{ report.pending_proposals or 0 }}</td>
+                                <td>{{ report.selected_freelancer or 'Not selected' }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.agreed_amount or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.completed_payments or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.pending_payments or 0) }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.outstanding_amount or 0) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="manager-report-empty">No client or project report records are available.</div>
+        {% endif %}
+    </section>
+
+
+    <section class="manager-report-section">
+        <h2>AI Service Performance</h2>
+        <p class="manager-report-description">
+            Project demand and freelancer service availability across the platform. Average starting prices include active freelancer services with a recorded price.
+        </p>
+
+        {% if service_reports %}
+            <div class="manager-report-table-wrap">
+                <table class="manager-report-table" style="min-width: 780px;">
+                    <thead>
+                        <tr>
+                            <th>AI Service</th>
+                            <th>Category</th>
+                            <th class="manager-report-number">Total Projects</th>
+                            <th class="manager-report-number">Completed</th>
+                            <th class="manager-report-number">In Progress</th>
+                            <th class="manager-report-number">Active Freelancers</th>
+                            <th class="manager-report-number">Average Starting Price (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in service_reports %}
+                            <tr>
+                                <td>{{ report.service_name }}</td>
+                                <td>{{ report.service_category }}</td>
+                                <td class="manager-report-number">{{ report.total_projects }}</td>
+                                <td class="manager-report-number">{{ report.completed_projects }}</td>
+                                <td class="manager-report-number">{{ report.in_progress_projects }}</td>
+                                <td class="manager-report-number">{{ report.active_freelancers }}</td>
+                                <td class="manager-report-number">
+                                    {{ "{:,.2f}".format(report.average_starting_price) if report.average_starting_price is not none else '—' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="manager-report-empty">No AI service performance records are available.</div>
+        {% endif %}
+        <p class="manager-report-note">Services without active freelancer listings or recorded starting prices may show no average starting price.</p>
+    </section>
+
+    <section class="manager-report-section">
+        <h2>Monthly Project Publishing Trends</h2>
+        <p class="manager-report-description">
+            Number of projects published each month, grouped by their current project status.
+        </p>
+
+        {% if project_trend_reports %}
+            <div class="manager-report-table-wrap">
+                <table class="manager-report-table" style="min-width: 560px;">
+                    <thead>
+                        <tr>
+                            <th>Published Month</th>
+                            <th class="manager-report-number">Published Projects</th>
+                            <th class="manager-report-number">Currently Completed</th>
+                            <th class="manager-report-number">Currently In Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in project_trend_reports %}
+                            <tr>
+                                <td>{{ report.month }}</td>
+                                <td class="manager-report-number">{{ report.published_projects }}</td>
+                                <td class="manager-report-number">{{ report.completed_projects }}</td>
+                                <td class="manager-report-number">{{ report.in_progress_projects }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="manager-report-empty">No published project trend records are available.</div>
+        {% endif %}
+        <p class="manager-report-note">Project status totals reflect each project's current status, not necessarily the status it had when it was published.</p>
+    </section>
+
+    <section class="manager-report-section">
+        <h2>Monthly Completed Revenue</h2>
+        <p class="manager-report-description">
+            Completed payment transactions grouped by month. Only payments with Completed status are included.
+        </p>
+
+        {% if revenue_reports %}
+            <div class="manager-report-table-wrap">
+                <table class="manager-report-table" style="min-width: 520px;">
+                    <thead>
+                        <tr>
+                            <th>Payment Month</th>
+                            <th class="manager-report-number">Completed Transactions</th>
+                            <th class="manager-report-number">Completed Revenue (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in revenue_reports %}
+                            <tr>
+                                <td>{{ report.month }}</td>
+                                <td class="manager-report-number">{{ report.transactions }}</td>
+                                <td class="manager-report-number">{{ "{:,.2f}".format(report.revenue or 0) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="manager-report-empty">No completed payment transactions are available for the revenue report.</div>
+        {% endif %}
+        <p class="manager-report-note">Revenue is based on recorded completed payments, not project budgets or pending payments.</p>
+    </section>
+</section>
+{% endblock %}

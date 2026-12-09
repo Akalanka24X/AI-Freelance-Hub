@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">YOUR WORKSPACE</span>
+
+            <h1>Welcome, {{ session.get("user_name") }}!</h1>
+
+            <p class="dashboard-description">
+                Manage your account and monitor your activity
+                on AI Freelance Hub.
+            </p>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Account Overview</h2>
+
+            <p>
+                <strong>Account Name:</strong>
+                {{ session.get("user_name") }}
+            </p>
+
+            <p>
+                <strong>Account Type:</strong>
+                {{ session.get("user_role") }}
+            </p>
+        </div>
+
+        {% if session.get("user_role") == "Client" %}
+
+        <div class="dashboard-header">
+            <h2>Client Statistics</h2>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <h3>Total Projects</h3>
+                <p>{{ stats.total_projects }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <p>{{ stats.in_progress_projects }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completed Projects</h3>
+                <p>{{ stats.completed_projects }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Proposals Received</h3>
+                <p>{{ stats.proposals_received }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Accepted Proposals</h3>
+                <p>{{ stats.accepted_proposals }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected Proposals</h3>
+                <p>{{ stats.rejected_proposals }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completed Payments</h3>
+                <p>LKR {{ "{:,.2f}".format(stats.completed_payment_amount) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Payments</h3>
+                <p>LKR {{ "{:,.2f}".format(stats.pending_payment_amount) }}</p>
+            </div>
+
+        </div>
+
+        {% elif session.get("user_role") == "Freelancer" %}
+
+        <div class="dashboard-header">
+            <h2>Freelancer Statistics</h2>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <h3>Active Services</h3>
+                <p>{{ stats.active_services }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Proposals</h3>
+                <p>{{ stats.total_proposals }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Accepted Proposals</h3>
+                <p>{{ stats.accepted_proposals }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Assignments</h3>
+                <p>{{ stats.active_assignments }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completed Assignments</h3>
+                <p>{{ stats.completed_assignments }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completed Payments Received</h3>
+                <p>LKR {{ "{:,.2f}".format(stats.completed_payment_amount) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Payments</h3>
+                <p>LKR {{ "{:,.2f}".format(stats.pending_payment_amount) }}</p>
+            </div>
+
+        </div>
+
+        {% elif session.get("user_role") in ["Administrator", "Manager"] %}
+
+        <div class="dashboard-header">
+            <h2>Platform Overview</h2>
+            <p class="dashboard-description">
+                Monitor platform activity and manage reported disputes.
+            </p>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <h3>Active User Accounts</h3>
+                <p>{{ stats.active_users }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Freelancers</h3>
+                <p>{{ stats.active_freelancers }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Clients</h3>
+                <p>{{ stats.active_clients }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Projects</h3>
+                <p>{{ stats.total_projects }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Open Disputes</h3>
+                <p>{{ stats.open_disputes }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Disputes Under Review</h3>
+                <p>{{ stats.disputes_under_review }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Resolved Disputes</h3>
+                <p>{{ stats.resolved_disputes }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected Disputes</h3>
+                <p>{{ stats.rejected_disputes }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Closed Disputes</h3>
+                <p>{{ stats.closed_disputes }}</p>
+            </div>
+
+        </div>
+
+        <div class="dashboard-card" style="margin-top: 24px;">
+            <h2>Administration</h2>
+            <p>Review reports submitted by clients and freelancers, record decisions, and monitor dispute outcomes.</p>
+            <a href="{{ url_for('main.admin_disputes') }}" class="auth-button" style="display: inline-block; width: auto; text-decoration: none;">
+                Open Dispute Management
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

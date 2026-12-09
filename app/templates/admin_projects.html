@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Project and Proposal Monitoring | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-projects-container {
+    max-width: 1380px;
+    margin: 36px auto;
+    padding: 0 20px 42px;
+}
+.admin-projects-header { margin-bottom: 24px; }
+.admin-projects-header h1 { margin: 0 0 8px; color: #172b4d; }
+.admin-projects-header p { margin: 0; color: #5b6575; line-height: 1.55; }
+.admin-projects-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 13px;
+    margin-bottom: 20px;
+}
+.admin-projects-stat,
+.admin-projects-panel {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-projects-stat { padding: 15px 17px; }
+.admin-projects-stat span {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 12px;
+}
+.admin-projects-stat strong {
+    display: block;
+    color: #172b4d;
+    font-size: 23px;
+    font-variant-numeric: tabular-nums;
+}
+.admin-projects-panel { padding: 20px; margin-bottom: 20px; }
+.admin-projects-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.admin-projects-toolbar h2 { margin: 0 0 5px; color: #1b355b; font-size: 20px; }
+.admin-projects-toolbar p { margin: 0; color: #66758a; font-size: 13px; line-height: 1.5; }
+.admin-projects-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-projects-filters input,
+.admin-projects-filters select {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 13px;
+}
+.admin-projects-filters input { width: min(260px, 60vw); }
+.admin-projects-filters select { min-width: 145px; }
+.admin-projects-filters input:focus,
+.admin-projects-filters select:focus {
+    outline: 2px solid rgba(39, 100, 223, .18);
+    border-color: #7da2ed;
+}
+.admin-projects-button,
+.admin-projects-clear {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-projects-button { background: #2764df; color: #fff; }
+.admin-projects-button:hover { background: #1e50b5; }
+.admin-projects-clear { background: #edf1f6; color: #40516a; }
+.admin-projects-clear:hover { background: #e1e7ef; }
+.admin-projects-table-wrap { width: 100%; overflow-x: auto; }
+.admin-projects-table {
+    width: 100%;
+    min-width: 1550px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.admin-projects-table th,
+.admin-projects-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: top;
+}
+.admin-projects-table th {
+    background: #f5f7fa;
+    color: #34445d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-projects-table td { color: #46566d; }
+.admin-projects-table tbody tr:hover { background: #fafbfd; }
+.admin-projects-id { color: #263b5b !important; font-weight: 700; white-space: nowrap; }
+.admin-projects-title { min-width: 190px; max-width: 250px; line-height: 1.45; color: #263b5b !important; font-weight: 600; }
+.admin-projects-party { min-width: 145px; max-width: 190px; line-height: 1.45; }
+.admin-projects-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-projects-date { min-width: 105px; white-space: nowrap; }
+.admin-projects-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-projects-status.status-open { background: #e8f0ff; color: #2855a5; }
+.admin-projects-status.status-inprogress { background: #fff3d9; color: #8a5b00; }
+.admin-projects-status.status-completed { background: #e4f5eb; color: #17663a; }
+.admin-projects-status.status-accepted { background: #e4f5eb; color: #17663a; }
+.admin-projects-status.status-rejected { background: #fde8e7; color: #9b2823; }
+.admin-projects-status.status-active { background: #e8f0ff; color: #2855a5; }
+.admin-projects-status.status-none { background: #edf1f6; color: #64748b; }
+.admin-projects-muted { color: #8793a4; }
+.admin-projects-empty {
+    padding: 34px 18px;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #718096;
+    text-align: center;
+}
+.admin-projects-note { margin: 14px 0 0; color: #718096; font-size: 12px; line-height: 1.55; }
+@media (max-width: 700px) {
+    .admin-projects-container { margin-top: 24px; padding: 0 12px 28px; }
+    .admin-projects-panel { padding: 15px; }
+    .admin-projects-filters { width: 100%; }
+    .admin-projects-filters input { flex: 1; min-width: 0; }
+    .admin-projects-filters select { flex: 1; }
+}
+</style>
+
+<section class="admin-projects-container">
+    <div class="admin-projects-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Project and Proposal Monitoring</h1>
+        <p>Review platform projects, client details, freelancer proposals and assignment progress. This page is read-only and does not change project or proposal records.</p>
+    </div>
+
+    <div class="admin-projects-summary">
+        <div class="admin-projects-stat">
+            <span>Total Projects</span>
+            <strong>{{ summary.total_projects }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Open Projects</span>
+            <strong>{{ summary.open_projects }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>In Progress</span>
+            <strong>{{ summary.in_progress_projects }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Completed Projects</span>
+            <strong>{{ summary.completed_projects }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Total Proposals</span>
+            <strong>{{ summary.total_proposals }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Accepted Proposals</span>
+            <strong>{{ summary.accepted_proposals }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Rejected Proposals</span>
+            <strong>{{ summary.rejected_proposals }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Active Assignments</span>
+            <strong>{{ summary.active_assignments }}</strong>
+        </div>
+        <div class="admin-projects-stat">
+            <span>Completed Assignments</span>
+            <strong>{{ summary.completed_assignments }}</strong>
+        </div>
+    </div>
+
+    <section class="admin-projects-panel">
+        <div class="admin-projects-toolbar">
+            <div>
+                <h2>Projects and Proposals</h2>
+                <p>Search by project ID, proposal ID, project title, client or freelancer. A project with multiple proposals appears on separate rows.</p>
+            </div>
+            <form method="GET" action="{{ url_for('main.admin_projects') }}" class="admin-projects-filters">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search projects or people"
+                    maxlength="100"
+                    aria-label="Search projects and proposals"
+                >
+                <select name="project_status" aria-label="Filter by project status">
+                    <option value="" {% if not project_filter %}selected{% endif %}>All project statuses</option>
+                    <option value="Open" {% if project_filter == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="InProgress" {% if project_filter == 'InProgress' %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if project_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+                <select name="proposal_status" aria-label="Filter by proposal status">
+                    <option value="" {% if not proposal_filter %}selected{% endif %}>All proposal statuses</option>
+                    <option value="Accepted" {% if proposal_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="Rejected" {% if proposal_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+                <button type="submit" class="admin-projects-button">Search</button>
+                {% if search_query or project_filter or proposal_filter %}
+                    <a href="{{ url_for('main.admin_projects') }}" class="admin-projects-clear">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if projects %}
+            <div class="admin-projects-table-wrap">
+                <table class="admin-projects-table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Client</th>
+                            <th>Budget</th>
+                            <th>Deadline</th>
+                            <th>Project Status</th>
+                            <th>Proposal</th>
+                            <th>Freelancer</th>
+                            <th>Proposed Amount</th>
+                            <th>Proposal Status</th>
+                            <th>Assignment</th>
+                            <th>Agreed Amount</th>
+                            <th>Assignment Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in projects %}
+                            <tr>
+                                <td>
+                                    <div class="admin-projects-id">#{{ item.project_id }}</div>
+                                    <div class="admin-projects-title">{{ item.project_title }}</div>
+                                    <div class="admin-projects-date">Created: {{ item.created_at.strftime('%Y-%m-%d') if item.created_at else '—' }}</div>
+                                </td>
+                                <td class="admin-projects-party">
+                                    {{ item.client_name }}
+                                    <div class="admin-projects-muted">Client ID: {{ item.client_id }}</div>
+                                </td>
+                                <td class="admin-projects-money">
+                                    {{ item.currency_code }} {{ '{:,.2f}'.format(item.budget_min or 0) }} – {{ '{:,.2f}'.format(item.budget_max or 0) }}
+                                </td>
+                                <td class="admin-projects-date">{{ item.deadline.strftime('%Y-%m-%d') if item.deadline else '—' }}</td>
+                                <td>
+                                    <span class="admin-projects-status status-{{ (item.project_status or 'none')|lower }}">{{ item.project_status or '—' }}</span>
+                                </td>
+                                <td>
+                                    {% if item.proposal_id %}
+                                        <div class="admin-projects-id">#{{ item.proposal_id }}</div>
+                                        <div class="admin-projects-date">{{ item.submitted_at.strftime('%Y-%m-%d') if item.submitted_at else '—' }}</div>
+                                    {% else %}
+                                        <span class="admin-projects-muted">No proposals</span>
+                                    {% endif %}
+                                </td>
+                                <td class="admin-projects-party">
+                                    {% if item.freelancer_name %}
+                                        {{ item.freelancer_name }}
+                                        <div class="admin-projects-muted">Freelancer ID: {{ item.freelancer_id }}</div>
+                                    {% else %}
+                                        <span class="admin-projects-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="admin-projects-money">
+                                    {% if item.proposed_amount is not none %}
+                                        {{ item.currency_code }} {{ '{:,.2f}'.format(item.proposed_amount) }}
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.proposal_status %}
+                                        <span class="admin-projects-status status-{{ item.proposal_status|lower }}">{{ item.proposal_status }}</span>
+                                    {% else %}
+                                        <span class="admin-projects-status status-none">No proposal</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.assignment_id %}
+                                        <div class="admin-projects-id">#{{ item.assignment_id }}</div>
+                                        <div class="admin-projects-date">Start: {{ item.start_date.strftime('%Y-%m-%d') if item.start_date else '—' }}</div>
+                                        <div class="admin-projects-date">Expected: {{ item.expected_end_date.strftime('%Y-%m-%d') if item.expected_end_date else '—' }}</div>
+                                    {% else %}
+                                        <span class="admin-projects-muted">Not assigned</span>
+                                    {% endif %}
+                                </td>
+                                <td class="admin-projects-money">
+                                    {% if item.agreed_amount is not none %}
+                                        {{ item.currency_code }} {{ '{:,.2f}'.format(item.agreed_amount) }}
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.assignment_status %}
+                                        <span class="admin-projects-status status-{{ item.assignment_status|lower }}">{{ item.assignment_status }}</span>
+                                    {% else %}
+                                        <span class="admin-projects-status status-none">Not assigned</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-projects-empty">
+                No projects or proposals match the selected search and filters.
+            </div>
+        {% endif %}
+
+        <p class="admin-projects-note">Monitoring only: project, proposal and assignment records are not editable from this page. Payment and dispute operations are handled in their separate administration sections.</p>
+    </section>
+</section>
+{% endblock %}

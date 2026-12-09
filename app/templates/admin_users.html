@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-users-container {
+    max-width: 1220px;
+    margin: 36px auto;
+    padding: 0 20px 40px;
+}
+.admin-users-header {
+    margin-bottom: 24px;
+}
+.admin-users-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.admin-users-header p {
+    margin: 0;
+    color: #5b6575;
+    line-height: 1.55;
+}
+.admin-users-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.admin-users-stat,
+.admin-users-panel {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-users-stat {
+    padding: 16px 18px;
+}
+.admin-users-stat span {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-users-stat strong {
+    color: #172b4d;
+    font-size: 25px;
+}
+.admin-users-panel {
+    padding: 20px;
+}
+.admin-users-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.admin-users-toolbar h2 {
+    margin: 0 0 5px;
+    color: #1b355b;
+    font-size: 20px;
+}
+.admin-users-toolbar p {
+    margin: 0;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-users-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-users-search input {
+    width: min(310px, 65vw);
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    color: #263b5b;
+    font: inherit;
+}
+.admin-users-search button,
+.admin-users-clear,
+.admin-users-update {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.admin-users-search button {
+    background: #2764df;
+    color: #fff;
+}
+.admin-users-search button:hover {
+    background: #1e50b5;
+}
+.admin-users-clear {
+    background: #edf1f6;
+    color: #40516a;
+}
+.admin-users-clear:hover {
+    background: #e1e7ef;
+}
+.admin-users-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+.admin-users-table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.admin-users-table th,
+.admin-users-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: middle;
+}
+.admin-users-table th {
+    background: #f5f7fa;
+    color: #34445d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-users-table td {
+    color: #46566d;
+}
+.admin-users-table tbody tr:hover {
+    background: #fafbfd;
+}
+.admin-users-name {
+    color: #263b5b !important;
+    font-weight: 600;
+}
+.admin-users-email {
+    min-width: 210px;
+    overflow-wrap: anywhere;
+}
+.admin-users-role,
+.admin-users-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-users-role {
+    background: #edf1f6;
+    color: #40516a;
+}
+.admin-users-status.status-active {
+    background: #e4f5eb;
+    color: #17663a;
+}
+.admin-users-status.status-inactive {
+    background: #edf1f6;
+    color: #536176;
+}
+.admin-users-status.status-suspended {
+    background: #fce9e9;
+    color: #a12b2b;
+}
+.admin-users-date {
+    min-width: 125px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.admin-users-last-login {
+    min-width: 140px;
+    white-space: nowrap;
+}
+.admin-users-action {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 190px;
+}
+.admin-users-action select {
+    min-width: 112px;
+    padding: 8px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-users-update {
+    padding: 8px 11px;
+    background: #2764df;
+    color: #fff;
+    white-space: nowrap;
+}
+.admin-users-update:hover {
+    background: #1e50b5;
+}
+.admin-users-empty {
+    padding: 34px 18px;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #718096;
+    text-align: center;
+}
+.admin-users-note {
+    margin: 14px 0 0;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+@media (max-width: 600px) {
+    .admin-users-container {
+        margin-top: 24px;
+        padding: 0 12px 28px;
+    }
+    .admin-users-panel {
+        padding: 15px;
+    }
+    .admin-users-search {
+        width: 100%;
+    }
+    .admin-users-search input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+</style>
+
+<section class="admin-users-container">
+    <div class="admin-users-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>User Management</h1>
+        <p>View freelancer and client accounts, search account details, and manage account access status.</p>
+    </div>
+
+    <div class="admin-users-summary">
+        <div class="admin-users-stat">
+            <span>Accounts Shown</span>
+            <strong>{{ users|length }}</strong>
+        </div>
+        <div class="admin-users-stat">
+            <span>Active Accounts Shown</span>
+            <strong>{{ users|selectattr('account_status', 'equalto', 'Active')|list|length }}</strong>
+        </div>
+        <div class="admin-users-stat">
+            <span>Inactive Accounts Shown</span>
+            <strong>{{ users|selectattr('account_status', 'equalto', 'Inactive')|list|length }}</strong>
+        </div>
+        <div class="admin-users-stat">
+            <span>Suspended Accounts Shown</span>
+            <strong>{{ users|selectattr('account_status', 'equalto', 'Suspended')|list|length }}</strong>
+        </div>
+    </div>
+
+    <section class="admin-users-panel">
+        <div class="admin-users-toolbar">
+            <div>
+                <h2>Freelancer and Client Accounts</h2>
+                <p>Only Freelancer and Client accounts are listed on this page.</p>
+            </div>
+
+            <form class="admin-users-search" method="GET" action="{{ url_for('main.admin_users') }}">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search by name or email"
+                    maxlength="254"
+                    aria-label="Search accounts by name or email">
+                <button type="submit">Search</button>
+                {% if search_query %}
+                    <a class="admin-users-clear" href="{{ url_for('main.admin_users') }}">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if users %}
+            <div class="admin-users-table-wrap">
+                <table class="admin-users-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Current Status</th>
+                            <th>Registered</th>
+                            <th>Last Login</th>
+                            <th>Manage Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>{{ user.user_id }}</td>
+                                <td class="admin-users-name">{{ user.full_name }}</td>
+                                <td class="admin-users-email">{{ user.email }}</td>
+                                <td><span class="admin-users-role">{{ user.role }}</span></td>
+                                <td>
+                                    <span class="admin-users-status status-{{ user.account_status|lower }}">
+                                        {{ user.account_status }}
+                                    </span>
+                                </td>
+                                <td class="admin-users-date">
+                                    {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}
+                                </td>
+                                <td class="admin-users-last-login">
+                                    {{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else 'Never' }}
+                                </td>
+                                <td>
+                                    <form class="admin-users-action" method="POST" action="{{ url_for('main.admin_users') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                                        <select name="account_status" aria-label="New account status for {{ user.full_name }}" required>
+                                            <option value="Active" {% if user.account_status == 'Active' %}selected{% endif %}>Active</option>
+                                            <option value="Inactive" {% if user.account_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                            <option value="Suspended" {% if user.account_status == 'Suspended' %}selected{% endif %}>Suspended</option>
+                                        </select>
+                                        <button class="admin-users-update" type="submit">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-users-empty">
+                {% if search_query %}
+                    No Freelancer or Client accounts matched "{{ search_query }}".
+                {% else %}
+                    No Freelancer or Client accounts are available.
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <p class="admin-users-note">
+            Account status changes take effect on the next login attempt. Existing signed-in sessions are not automatically terminated by this page.
+        </p>
+    </section>
+</section>
+{% endblock %}

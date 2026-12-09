@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}AI Skill Management | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-skills-container {
+    max-width: 1220px;
+    margin: 36px auto;
+    padding: 0 20px 40px;
+}
+.admin-skills-header {
+    margin-bottom: 24px;
+}
+.admin-skills-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+.admin-skills-header p {
+    margin: 0;
+    color: #5b6575;
+    line-height: 1.55;
+}
+.admin-skills-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.admin-skills-stat,
+.admin-skills-panel {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-skills-stat {
+    padding: 16px 18px;
+}
+.admin-skills-stat span {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-skills-stat strong {
+    color: #172b4d;
+    font-size: 25px;
+}
+.admin-skills-panel {
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.admin-skills-panel h2 {
+    margin: 0 0 6px;
+    color: #1b355b;
+    font-size: 20px;
+}
+.admin-skills-panel-intro {
+    margin: 0 0 18px;
+    color: #66758a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.admin-skills-form-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr);
+    gap: 14px;
+}
+.admin-skills-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.admin-skills-field-full {
+    grid-column: 1 / -1;
+}
+.admin-skills-field label {
+    color: #34445d;
+    font-size: 13px;
+    font-weight: 700;
+}
+.admin-skills-field input,
+.admin-skills-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    color: #263b5b;
+    font: inherit;
+    font-size: 13px;
+}
+.admin-skills-field textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+.admin-skills-field input:focus,
+.admin-skills-field textarea:focus,
+.admin-skills-search input:focus,
+.admin-skills-inline-form input:focus,
+.admin-skills-status-form select:focus {
+    outline: 2px solid rgba(39, 100, 223, .18);
+    border-color: #7da2ed;
+}
+.admin-skills-help {
+    color: #7b8798;
+    font-size: 11px;
+}
+.admin-skills-primary,
+.admin-skills-secondary,
+.admin-skills-clear,
+.admin-skills-edit-toggle,
+.admin-skills-update {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.admin-skills-primary,
+.admin-skills-update {
+    background: #2764df;
+    color: #fff;
+}
+.admin-skills-primary:hover,
+.admin-skills-update:hover {
+    background: #1e50b5;
+}
+.admin-skills-secondary,
+.admin-skills-edit-toggle {
+    background: #edf1f6;
+    color: #40516a;
+}
+.admin-skills-secondary:hover,
+.admin-skills-edit-toggle:hover {
+    background: #e1e7ef;
+}
+.admin-skills-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+.admin-skills-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.admin-skills-toolbar h2 {
+    margin: 0 0 5px;
+}
+.admin-skills-toolbar p {
+    margin: 0;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-skills-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-skills-search input {
+    width: min(310px, 65vw);
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    color: #263b5b;
+    font: inherit;
+}
+.admin-skills-search button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    background: #2764df;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-skills-clear {
+    background: #edf1f6;
+    color: #40516a;
+}
+.admin-skills-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+.admin-skills-table {
+    width: 100%;
+    min-width: 1040px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.admin-skills-table th,
+.admin-skills-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: middle;
+}
+.admin-skills-table th {
+    background: #f5f7fa;
+    color: #34445d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-skills-table td {
+    color: #46566d;
+}
+.admin-skills-table tbody tr:hover {
+    background: #fafbfd;
+}
+.admin-skills-name {
+    min-width: 180px;
+    color: #263b5b !important;
+    font-weight: 600;
+}
+.admin-skills-description {
+    min-width: 220px;
+    max-width: 310px;
+    line-height: 1.45;
+}
+.admin-skills-category {
+    min-width: 150px;
+}
+.admin-skills-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-skills-status.status-active {
+    background: #e4f5eb;
+    color: #17663a;
+}
+.admin-skills-status.status-inactive {
+    background: #edf1f6;
+    color: #536176;
+}
+.admin-skills-date {
+    min-width: 110px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.admin-skills-actions {
+    min-width: 245px;
+}
+.admin-skills-action-stack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-skills-status-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+.admin-skills-status-form select {
+    min-width: 112px;
+    padding: 8px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-skills-update {
+    padding: 8px 11px;
+    white-space: nowrap;
+}
+.admin-skills-inline-editor {
+    margin-top: 10px;
+    padding: 13px;
+    border: 1px solid #e1e7ef;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+.admin-skills-inline-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+.admin-skills-inline-form input,
+.admin-skills-inline-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 6px;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-skills-inline-form textarea {
+    grid-column: 1 / -1;
+    min-height: 62px;
+    resize: vertical;
+}
+.admin-skills-inline-form button {
+    justify-self: start;
+}
+.admin-skills-empty {
+    padding: 34px 18px;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #718096;
+    text-align: center;
+}
+.admin-skills-note {
+    margin: 14px 0 0;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+@media (max-width: 650px) {
+    .admin-skills-container {
+        margin-top: 24px;
+        padding: 0 12px 28px;
+    }
+    .admin-skills-panel {
+        padding: 15px;
+    }
+    .admin-skills-form-grid,
+    .admin-skills-inline-form {
+        grid-template-columns: 1fr;
+    }
+    .admin-skills-field-full,
+    .admin-skills-inline-form textarea {
+        grid-column: auto;
+    }
+    .admin-skills-search {
+        width: 100%;
+    }
+    .admin-skills-search input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+</style>
+
+<section class="admin-skills-container">
+    <div class="admin-skills-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>AI Skill Management</h1>
+        <p>Create and maintain the AI skills available to freelancers and clients across the platform.</p>
+    </div>
+
+    <div class="admin-skills-summary">
+        <div class="admin-skills-stat">
+            <span>Skills Shown</span>
+            <strong>{{ skills|length }}</strong>
+        </div>
+        <div class="admin-skills-stat">
+            <span>Active Skills Shown</span>
+            <strong>{{ skills|selectattr('is_active', 'equalto', true)|list|length }}</strong>
+        </div>
+        <div class="admin-skills-stat">
+            <span>Inactive Skills Shown</span>
+            <strong>{{ skills|selectattr('is_active', 'equalto', false)|list|length }}</strong>
+        </div>
+    </div>
+
+    <section class="admin-skills-panel">
+        <h2>Add AI Skill</h2>
+        <p class="admin-skills-panel-intro">Add a skill that freelancers can select for their profiles and clients can request for projects.</p>
+
+        <form method="POST" action="{{ url_for('main.admin_skills') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="add">
+
+            <div class="admin-skills-form-grid">
+                <div class="admin-skills-field">
+                    <label for="new-skill-name">Skill Name</label>
+                    <input id="new-skill-name" type="text" name="skill_name" maxlength="100" required placeholder="e.g. Deep Learning">
+                    <span class="admin-skills-help">Maximum 100 characters.</span>
+                </div>
+                <div class="admin-skills-field">
+                    <label for="new-skill-category">Skill Category</label>
+                    <input id="new-skill-category" type="text" name="skill_category" maxlength="80" required placeholder="e.g. Machine Learning">
+                    <span class="admin-skills-help">Maximum 80 characters.</span>
+                </div>
+                <div class="admin-skills-field admin-skills-field-full">
+                    <label for="new-skill-description">Description (Optional)</label>
+                    <textarea id="new-skill-description" name="skill_description" maxlength="500" placeholder="Describe this AI skill"></textarea>
+                    <span class="admin-skills-help">Maximum 500 characters.</span>
+                </div>
+            </div>
+
+            <div class="admin-skills-form-actions">
+                <button class="admin-skills-primary" type="submit">Add Skill</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-skills-panel">
+        <div class="admin-skills-toolbar">
+            <div>
+                <h2>Existing AI Skills</h2>
+                <p>Edit skill information or change whether a skill is available on the platform.</p>
+            </div>
+
+            <form class="admin-skills-search" method="GET" action="{{ url_for('main.admin_skills') }}">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search skill or category"
+                    maxlength="100"
+                    aria-label="Search AI skills">
+                <button type="submit">Search</button>
+                {% if search_query %}
+                    <a class="admin-skills-clear" href="{{ url_for('main.admin_skills') }}">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if skills %}
+            <div class="admin-skills-table-wrap">
+                <table class="admin-skills-table">
+                    <thead>
+                        <tr>
+                            <th>Skill ID</th>
+                            <th>Skill Name</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Manage Skill</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for skill in skills %}
+                            <tr>
+                                <td>{{ skill.skill_id }}</td>
+                                <td class="admin-skills-name">{{ skill.skill_name }}</td>
+                                <td class="admin-skills-description">{{ skill.skill_description or '—' }}</td>
+                                <td class="admin-skills-category">{{ skill.skill_category }}</td>
+                                <td>
+                                    <span class="admin-skills-status status-{{ 'active' if skill.is_active else 'inactive' }}">
+                                        {{ 'Active' if skill.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td class="admin-skills-date">
+                                    {{ skill.created_at.strftime('%Y-%m-%d') if skill.created_at else '—' }}
+                                </td>
+                                <td class="admin-skills-actions">
+                                    <div class="admin-skills-action-stack">
+                                        <details>
+                                            <summary class="admin-skills-edit-toggle">Edit</summary>
+                                            <div class="admin-skills-inline-editor">
+                                                <form class="admin-skills-inline-form" method="POST" action="{{ url_for('main.admin_skills') }}">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="action" value="edit">
+                                                    <input type="hidden" name="skill_id" value="{{ skill.skill_id }}">
+                                                    <input type="text" name="skill_name" value="{{ skill.skill_name }}" maxlength="100" required aria-label="Skill name">
+                                                    <input type="text" name="skill_category" value="{{ skill.skill_category }}" maxlength="80" required aria-label="Skill category">
+                                                    <textarea name="skill_description" maxlength="500" aria-label="Skill description" placeholder="Optional description">{{ skill.skill_description or '' }}</textarea>
+                                                    <button class="admin-skills-update" type="submit">Save Changes</button>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    </div>
+
+                                    <form class="admin-skills-status-form" method="POST" action="{{ url_for('main.admin_skills') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="status">
+                                        <input type="hidden" name="skill_id" value="{{ skill.skill_id }}">
+                                        <select name="is_active" aria-label="Status for {{ skill.skill_name }}" required>
+                                            <option value="1" {% if skill.is_active %}selected{% endif %}>Active</option>
+                                            <option value="0" {% if not skill.is_active %}selected{% endif %}>Inactive</option>
+                                        </select>
+                                        <button class="admin-skills-update" type="submit">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-skills-empty">
+                {% if search_query %}
+                    No AI skills matched "{{ search_query }}".
+                {% else %}
+                    No AI skills have been added yet.
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <p class="admin-skills-note">
+            Deactivating a skill prevents it from appearing in new freelancer skill selections. Existing freelancer skill records and project requirements are preserved.
+        </p>
+    </section>
+</section>
+{% endblock %}

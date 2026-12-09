@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Management | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.admin-payments-container {
+    max-width: 1320px;
+    margin: 36px auto;
+    padding: 0 20px 42px;
+}
+.admin-payments-header { margin-bottom: 24px; }
+.admin-payments-header h1 { margin: 0 0 8px; color: #172b4d; }
+.admin-payments-header p { margin: 0; color: #5b6575; line-height: 1.55; }
+.admin-payments-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.admin-payments-stat,
+.admin-payments-panel {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+}
+.admin-payments-stat { padding: 16px 18px; }
+.admin-payments-stat span {
+    display: block;
+    margin-bottom: 7px;
+    color: #66758a;
+    font-size: 13px;
+}
+.admin-payments-stat strong {
+    display: block;
+    color: #172b4d;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+}
+.admin-payments-stat small {
+    display: block;
+    margin-top: 5px;
+    color: #78869a;
+    font-size: 11px;
+}
+.admin-payments-panel {
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.admin-payments-panel h2 {
+    margin: 0 0 6px;
+    color: #1b355b;
+    font-size: 20px;
+}
+.admin-payments-panel-intro {
+    margin: 0 0 17px;
+    color: #66758a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.admin-payments-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.admin-payments-toolbar h2 { margin: 0 0 5px; }
+.admin-payments-toolbar p { margin: 0; color: #66758a; font-size: 13px; }
+.admin-payments-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-payments-filters input,
+.admin-payments-filters select {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 13px;
+}
+.admin-payments-filters input { width: min(290px, 65vw); }
+.admin-payments-filters select { min-width: 145px; }
+.admin-payments-filters input:focus,
+.admin-payments-filters select:focus,
+.admin-payments-action-form select:focus,
+.admin-payments-action-form input:focus {
+    outline: 2px solid rgba(39, 100, 223, .18);
+    border-color: #7da2ed;
+}
+.admin-payments-button,
+.admin-payments-clear,
+.admin-payments-update {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-payments-button,
+.admin-payments-update { background: #2764df; color: #fff; }
+.admin-payments-button:hover,
+.admin-payments-update:hover { background: #1e50b5; }
+.admin-payments-clear { background: #edf1f6; color: #40516a; }
+.admin-payments-clear:hover { background: #e1e7ef; }
+.admin-payments-table-wrap { width: 100%; overflow-x: auto; }
+.admin-payments-table {
+    width: 100%;
+    min-width: 1430px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.admin-payments-table th,
+.admin-payments-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e8edf3;
+    text-align: left;
+    vertical-align: top;
+}
+.admin-payments-table th {
+    background: #f5f7fa;
+    color: #34445d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-payments-table td { color: #46566d; }
+.admin-payments-table tbody tr:hover { background: #fafbfd; }
+.admin-payments-id { color: #263b5b !important; font-weight: 700; white-space: nowrap; }
+.admin-payments-project { min-width: 160px; max-width: 210px; line-height: 1.45; }
+.admin-payments-party { min-width: 145px; max-width: 180px; line-height: 1.45; }
+.admin-payments-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-payments-reference { min-width: 130px; max-width: 175px; overflow-wrap: anywhere; }
+.admin-payments-date { min-width: 125px; white-space: nowrap; }
+.admin-payments-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-payments-status.status-pending { background: #fff3d9; color: #8a5b00; }
+.admin-payments-status.status-completed { background: #e4f5eb; color: #17663a; }
+.admin-payments-status.status-failed { background: #fde8e7; color: #9b2823; }
+.admin-payments-status.status-refunded { background: #edf1f6; color: #536176; }
+.admin-payments-actions { min-width: 245px; }
+.admin-payments-action-form { display: grid; gap: 7px; }
+.admin-payments-action-form select,
+.admin-payments-action-form input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 35px;
+    padding: 7px 9px;
+    border: 1px solid #d8e0ea;
+    border-radius: 6px;
+    background: #fff;
+    color: #263b5b;
+    font: inherit;
+    font-size: 12px;
+}
+.admin-payments-action-form input { min-width: 205px; }
+.admin-payments-update { justify-self: start; padding: 8px 11px; }
+.admin-payments-no-action { color: #8793a4; font-size: 11px; line-height: 1.45; }
+.admin-payments-notes { margin-top: 5px; color: #7b8798; font-size: 11px; line-height: 1.4; }
+.admin-payments-empty {
+    padding: 34px 18px;
+    border: 1px dashed #d7dee8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #718096;
+    text-align: center;
+}
+.admin-payments-note {
+    margin: 14px 0 0;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.55;
+}
+@media (max-width: 700px) {
+    .admin-payments-container { margin-top: 24px; padding: 0 12px 28px; }
+    .admin-payments-panel { padding: 15px; }
+    .admin-payments-filters { width: 100%; }
+    .admin-payments-filters input { flex: 1; min-width: 0; }
+    .admin-payments-filters select { flex: 1; }
+}
+</style>
+
+<section class="admin-payments-container">
+    <div class="admin-payments-header">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Payment Management</h1>
+        <p>Monitor platform payment transactions, review payment details and record permitted payment status changes.</p>
+    </div>
+
+    <div class="admin-payments-summary">
+        <div class="admin-payments-stat">
+            <span>Pending Payments</span>
+            <strong>{{ payment_summary['Pending']['count'] }}</strong>
+            <small>LKR {{ '{:,.2f}'.format(payment_summary['Pending']['amount'] or 0) }}</small>
+        </div>
+        <div class="admin-payments-stat">
+            <span>Completed Payments</span>
+            <strong>{{ payment_summary['Completed']['count'] }}</strong>
+            <small>LKR {{ '{:,.2f}'.format(payment_summary['Completed']['amount'] or 0) }}</small>
+        </div>
+        <div class="admin-payments-stat">
+            <span>Failed Payments</span>
+            <strong>{{ payment_summary['Failed']['count'] }}</strong>
+            <small>LKR {{ '{:,.2f}'.format(payment_summary['Failed']['amount'] or 0) }}</small>
+        </div>
+        <div class="admin-payments-stat">
+            <span>Refunded Payments</span>
+            <strong>{{ payment_summary['Refunded']['count'] }}</strong>
+            <small>LKR {{ '{:,.2f}'.format(payment_summary['Refunded']['amount'] or 0) }}</small>
+        </div>
+    </div>
+
+    <section class="admin-payments-panel">
+        <div class="admin-payments-toolbar">
+            <div>
+                <h2>Payment Transactions</h2>
+                <p>Search by payment ID, transaction reference, project, client or freelancer.</p>
+            </div>
+            <form method="GET" action="{{ url_for('main.admin_payments') }}" class="admin-payments-filters">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search payment or project"
+                    maxlength="100"
+                    aria-label="Search payments"
+                >
+                <select name="status" aria-label="Filter by payment status">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Failed" {% if status_filter == 'Failed' %}selected{% endif %}>Failed</option>
+                    <option value="Refunded" {% if status_filter == 'Refunded' %}selected{% endif %}>Refunded</option>
+                </select>
+                <button type="submit" class="admin-payments-button">Search</button>
+                {% if search_query or status_filter %}
+                    <a href="{{ url_for('main.admin_payments') }}" class="admin-payments-clear">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if payments %}
+            <div class="admin-payments-table-wrap">
+                <table class="admin-payments-table">
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Project</th>
+                            <th>Client</th>
+                            <th>Freelancer</th>
+                            <th>Amount (LKR)</th>
+                            <th>Method</th>
+                            <th>Transaction Reference</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                            <th>Manage Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td class="admin-payments-id">
+                                    #{{ payment.payment_id }}
+                                    <div class="admin-payments-notes">Assignment #{{ payment.assignment_id }}</div>
+                                </td>
+                                <td class="admin-payments-project">{{ payment.project_title }}</td>
+                                <td class="admin-payments-party">{{ payment.client_name }}</td>
+                                <td class="admin-payments-party">{{ payment.freelancer_name }}</td>
+                                <td class="admin-payments-amount">{{ '{:,.2f}'.format(payment.amount or 0) }}</td>
+                                <td>{{ payment.payment_method }}</td>
+                                <td class="admin-payments-reference">{{ payment.transaction_reference or '—' }}</td>
+                                <td class="admin-payments-date">{{ payment.payment_date.strftime('%Y-%m-%d') if payment.payment_date else '—' }}</td>
+                                <td>
+                                    <span class="admin-payments-status status-{{ payment.payment_status|lower }}">
+                                        {{ payment.payment_status }}
+                                    </span>
+                                    {% if payment.notes %}
+                                        <div class="admin-payments-notes" title="{{ payment.notes }}">Notes recorded</div>
+                                    {% endif %}
+                                </td>
+                                <td class="admin-payments-actions">
+                                    {% if payment.payment_status == 'Pending' %}
+                                        <form method="POST" action="{{ url_for('main.admin_payments') }}" class="admin-payments-action-form">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="status">
+                                            <input type="hidden" name="payment_id" value="{{ payment.payment_id }}">
+                                            <input type="hidden" name="search_query" value="{{ search_query }}">
+                                            <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                                            <select name="payment_status" required aria-label="New status for payment {{ payment.payment_id }}">
+                                                <option value="Failed">Mark as Failed</option>
+                                            </select>
+                                            <input type="text" name="reason" minlength="3" maxlength="500" required placeholder="Reason for change" aria-label="Reason for payment status change">
+                                            <button type="submit" class="admin-payments-update">Update</button>
+                                        </form>
+                                    {% elif payment.payment_status == 'Completed' %}
+                                        <form method="POST" action="{{ url_for('main.admin_payments') }}" class="admin-payments-action-form">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="status">
+                                            <input type="hidden" name="payment_id" value="{{ payment.payment_id }}">
+                                            <input type="hidden" name="search_query" value="{{ search_query }}">
+                                            <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                                            <select name="payment_status" required aria-label="New status for payment {{ payment.payment_id }}">
+                                                <option value="Refunded">Mark as Refunded</option>
+                                            </select>
+                                            <input type="text" name="reason" minlength="3" maxlength="500" required placeholder="Refund reason" aria-label="Reason for refund status">
+                                            <button type="submit" class="admin-payments-update">Update</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="admin-payments-no-action">No further status changes available.</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-payments-empty">
+                No payment transactions matched your search or selected filter.
+            </div>
+        {% endif %}
+
+        <p class="admin-payments-note">
+            Administrative status changes are recorded in the payment notes. Pending payments may be marked as Failed, and Completed payments may be marked as Refunded. Confirming a Pending payment remains the responsibility of the client. A Refunded status records the platform's payment record; it does not itself process a bank or payment-provider refund.
+        </p>
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Freelancer Profile | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">FREELANCER PROFILE</span>
+            <h1>Manage Your Profile</h1>
+            <p class="dashboard-description">
+                Keep your professional information up to date.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+
+            <form method="POST"
+                  action="{{ url_for('main.freelancer_profile') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text"
+                           id="full_name"
+                           name="full_name"
+                           value="{{ user.full_name }}"
+                           maxlength="120"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email"
+                           id="email"
+                           value="{{ user.email }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="professional_title">Professional Title</label>
+                    <input type="text"
+                           id="professional_title"
+                           name="professional_title"
+                           value="{{ profile.professional_title }}"
+                           maxlength="120"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Professional Bio</label>
+                    <textarea id="bio"
+                              name="bio"
+                              maxlength="1000"
+                              rows="5">{{ profile.bio or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="hourly_rate">Hourly Rate (LKR)</label>
+                    <input type="number"
+                           id="hourly_rate"
+                           name="hourly_rate"
+                           min="0"
+                           step="0.01"
+                           value="{{ profile.hourly_rate if profile.hourly_rate is not none else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="years_experience">Years of Experience</label>
+                    <input type="number"
+                           id="years_experience"
+                           name="years_experience"
+                           min="0"
+                           max="255"
+                           value="{{ profile.years_experience }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="portfolio_url">Portfolio URL</label>
+                    <input type="url"
+                           id="portfolio_url"
+                           name="portfolio_url"
+                           maxlength="500"
+                           value="{{ profile.portfolio_url or '' }}"
+                           placeholder="https://example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text"
+                           id="location"
+                           name="location"
+                           maxlength="120"
+                           value="{{ profile.location or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="availability_status">Availability</label>
+                    <select id="availability_status"
+                            name="availability_status"
+                            required>
+                        <option value="Available"
+                            {% if profile.availability_status == 'Available' %}selected{% endif %}>
+                            Available
+                        </option>
+
+                        <option value="Busy"
+                            {% if profile.availability_status == 'Busy' %}selected{% endif %}>
+                            Busy
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Save Profile
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

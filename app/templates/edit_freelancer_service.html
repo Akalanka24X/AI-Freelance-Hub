@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Edit AI Service | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <span class="eyebrow">FREELANCER SERVICES</span>
+            <h1>Edit Your Service</h1>
+            <p class="dashboard-description">
+                Update your service pricing and description.
+            </p>
+        </div>
+
+        <div class="dashboard-card profile-card">
+
+            <form method="POST"
+                  action="{{ url_for('main.edit_freelancer_service', service_id=service.service_id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label>AI Service</label>
+                    <input type="text"
+                           value="{{ service.service_name }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Service Category</label>
+                    <input type="text"
+                           value="{{ service.service_category }}"
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="starting_price">Starting Price (LKR)</label>
+                    <input type="number"
+                           id="starting_price"
+                           name="starting_price"
+                           min="0.01"
+                           step="0.01"
+                           value="{{ service.starting_price }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="custom_description">
+                        Service Description
+                    </label>
+
+                    <textarea id="custom_description"
+                              name="custom_description"
+                              maxlength="1000"
+                              rows="5">{{ service.custom_description or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('main.freelancer_services') }}">
+                    Cancel
+                </a>
+
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

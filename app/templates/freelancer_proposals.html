@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Proposals | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<style>
+.proposals-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.proposals-card {
+    background: #fff;
+    padding: 24px;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, .04);
+    margin-bottom: 18px;
+}
+
+.proposals-card h2 {
+    color: #172b4d;
+    margin-top: 0;
+}
+
+.proposal-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.proposal-table th,
+.proposal-table td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.proposal-table th {
+    background: #f6f8fb;
+    color: #263b5b;
+}
+
+.proposal-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-accepted {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.proposal-empty {
+    color: #687386;
+    padding: 15px 0;
+}
+
+@media (max-width: 700px) {
+    .proposal-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+</style>
+
+<section class="proposals-container">
+
+    <div class="proposals-card">
+        <h2>My Submitted Proposals</h2>
+
+        <p>
+            Track the proposals you have submitted to clients.
+        </p>
+
+        {% if proposals %}
+
+        <table class="proposal-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Proposed Amount</th>
+                    <th>Duration</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for proposal in proposals %}
+                <tr>
+                    <td>{{ proposal.ProjectTitle }}</td>
+
+                    <td>{{ proposal.ClientDisplay }}</td>
+
+                    <td>
+                        LKR {{ "{:,.2f}".format(proposal.ProposedAmount) }}
+                    </td>
+
+                    <td>
+                        {{ proposal.EstimatedDurationDays }} days
+                    </td>
+
+                    <td>
+                        {{ proposal.SubmittedAt.strftime('%Y-%m-%d') if proposal.SubmittedAt else 'Not available' }}
+                    </td>
+
+                    <td>
+                        <span class="proposal-status status-{{ proposal.ProposalStatus|lower }}">
+                            {{ proposal.ProposalStatus }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <p class="proposal-empty">
+            You haven't submitted any proposals yet.
+            Browse available projects to get started.
+        </p>
+
+        <a href="{{ url_for('main.browse_freelancer_projects') }}">
+            Browse Available Projects
+        </a>
+
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

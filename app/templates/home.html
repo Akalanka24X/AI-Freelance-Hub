@@ -1,0 +1,161 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | AI Freelance Hub{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-content">
+
+        <div class="hero-text">
+            <span class="eyebrow">THE FUTURE OF AI FREELANCING</span>
+
+            <h1>
+                Find the Right AI Talent.
+                <span>Build Something Intelligent.</span>
+            </h1>
+
+            <p>
+                Connect with skilled AI freelancers, discover innovative
+                services and turn your ideas into successful projects.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#services" class="btn btn-primary">
+                    Explore Services
+                </a>
+
+                <a href="#about" class="btn btn-outline">
+                    Learn More
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-card-icon">✦</div>
+            <h2>AI Innovation Starts Here</h2>
+            <p>Ideas, expertise and intelligent solutions in one platform.</p>
+
+            <div class="floating-tag tag-one">Machine Learning</div>
+            <div class="floating-tag tag-two">Generative AI</div>
+            <div class="floating-tag tag-three">Data Analytics</div>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="statistics">
+    <div class="container stats-grid">
+
+        <div class="stat-card">
+            <h2>
+                {{ stats.users if stats is not none else '—' }}
+            </h2>
+            <p>Registered Users</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>
+                {{ stats.freelancers if stats is not none else '—' }}
+            </h2>
+            <p>AI Freelancers</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>
+                {{ stats.clients if stats is not none else '—' }}
+            </h2>
+            <p>Clients</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>
+                {{ stats.projects if stats is not none else '—' }}
+            </h2>
+            <p>Projects Listed</p>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="services-section" id="services">
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="eyebrow">WHAT WE OFFER</span>
+            <h2>Explore AI Services</h2>
+            <p>Discover professional AI solutions for your business and ideas.</p>
+        </div>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <div class="service-icon">🤖</div>
+                <h3>AI Chatbot Development</h3>
+                <p>Intelligent conversational solutions for businesses.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">📊</div>
+                <h3>Predictive Analytics</h3>
+                <p>Make smarter decisions using data-driven predictions.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">👁</div>
+                <h3>Computer Vision</h3>
+                <p>Transform images and video into actionable insights.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">✨</div>
+                <h3>Generative AI</h3>
+                <p>Integrate intelligent content-generation technologies.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="about-section" id="about">
+    <div class="container about-content">
+        <div>
+            <span class="eyebrow">ABOUT OUR PLATFORM</span>
+            <h2>Bringing AI Professionals and Clients Together</h2>
+        </div>
+
+        <p>
+            AI Freelance Hub provides a centralized platform where clients
+            can publish AI projects and freelancers can showcase their
+            expertise, submit proposals and manage assignments.
+        </p>
+    </div>
+</section>
+
+
+<section class="database-status">
+    <div class="container status-content">
+        <div>
+            <h3>Platform System Status</h3>
+
+            <p>
+                {% if database_connected %}
+                    Database connection is active.
+                {% else %}
+                    Database connection is currently unavailable.
+                {% endif %}
+            </p>
+        </div>
+
+        <span class="status-indicator
+            {{ 'status-online' if database_connected else 'status-offline' }}">
+            {{ 'CONNECTED' if database_connected else 'DISCONNECTED' }}
+        </span>
+    </div>
+</section>
+
+{% endblock %}

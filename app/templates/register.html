@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | AI Freelance Hub{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <span class="eyebrow">JOIN AI FREELANCE HUB</span>
+
+        <h1>Create Your Account</h1>
+        <p class="auth-description">
+            Join our platform and connect with the AI freelance community.
+        </p>
+
+        
+<form method="POST" action="{{ url_for('main.register') }}">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name"
+               maxlength="120" autocomplete="name" required>
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               maxlength="254" autocomplete="email" required>
+    </div>
+
+    <div class="form-group">
+        <label for="role">Account Type</label>
+        <select id="role" name="role" required>
+            <option value="">Select account type</option>
+            <option value="Freelancer">Freelancer</option>
+            <option value="Client">Client</option>
+        </select>
+    </div>
+
+    <div id="freelancer-fields" hidden>
+        <div class="form-group">
+            <label for="professional_title">Professional Title</label>
+            <input type="text" id="professional_title"
+                   name="professional_title" maxlength="120">
+        </div>
+    </div>
+
+    <div id="client-fields" hidden>
+        <div class="form-group">
+            <label for="client_type">Client Type</label>
+            <select id="client_type" name="client_type">
+                <option value="">Select client type</option>
+                <option value="Individual">Individual</option>
+                <option value="Organization">Organization</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="organization-field" hidden>
+            <label for="organization_name">Organization Name</label>
+            <input type="text" id="organization_name"
+                   name="organization_name" maxlength="150">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               minlength="12" autocomplete="new-password" required>
+    </div>
+
+    <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password"
+               name="confirm_password"
+               minlength="12" autocomplete="new-password" required>
+    </div>
+
+    <button type="submit" class="auth-button">
+        Create Account
+    </button>
+
+</form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="#" >Login</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
